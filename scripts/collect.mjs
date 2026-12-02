@@ -1,12 +1,11 @@
 // Coletor de cotações da Calculadora DCA da Area Bitcoin.
 //
-// Busca o histórico diário (desde 2014) de:
-//   btc   — Bitcoin em US$        (Yahoo Finance BTC-USD; antes de set/2014, Bitstamp)
-//   ibov  — Ibovespa em pontos    (Yahoo Finance ^BVSP — índice de retorno total)
-//   spx   — S&P 500 em US$        (Yahoo Finance ^SP500TR — com dividendos reinvestidos)
-//   ouro  — Ouro em US$/onça      (Yahoo Finance GC=F — contrato futuro COMEX)
-//   dolar — Dólar em R$           (Banco Central, PTAX venda — SGS 1; reserva: Yahoo BRL=X)
-//   cdi   — CDI, índice acumulado (Banco Central — SGS 12)
+// Busca o histórico diário (desde 2014), só em fontes públicas que permitem coleta automática:
+//   btc   — Bitcoin em US$        (Bitstamp; reserva: blockchain.com)
+//   dolar — Dólar em R$           (Banco Central, PTAX venda — SGS 1)
+//   ibov  — Ibovespa em pontos    (Ipeadata, série GM366_IBVSP366, dado da B3)
+//   cdi   — CDI, índice acumulado (Banco Central — taxa DI diária, SGS 12)
+//   ipca  — Inflação, índice      (Banco Central — IPCA mensal, SGS 433, distribuído pro rata die)
 //
 // Regra de ouro: NUNCA inventar dado. Se uma fonte falhar ou devolver algo suspeito,
 // a série anterior (já validada) é mantida, e o status registra a data da última cotação real.
@@ -46,30 +45,19 @@ async function getJSON(url, { tries = 3, headers = {} } = {}) {
 
 // ---------- Fontes ----------
 
-async function yahoo(symbol) {
-  const p1 = Math.floor(Date.parse(START) / 1000);
-  const p2 = Math.floor(Date.now() / 1000) + 86400;
-  let lastErr;
-  for (const host of ["query1", "query2"]) {
-    try {
-      const url = `https://${host}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?period1=${p1}&period2=${p2}&interval=1d&events=history`;
-      const j = await getJSON(url);
-      const r = j?.chart?.result?.[0];
-      const ts = r?.timestamp;
-      const close = r?.indicators?.quote?.[0]?.close;
-      if (!ts || !close) throw new Error("resposta sem série");
-      const off = r.meta?.gmtoffset || 0;
-      const map = new Map();
-      ts.forEach((t, i) => {
-        const v = close[i];
-        if (v != null && Number.isFinite(v) && v > 0) map.set(isoOf((t + off) * 1000), v);
-      });
-      return [...map.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1));
-    } catch (e) {
-      lastErr = e;
-    }
-  }
-  throw lastErr;
+async function blockchainCom() {
+  const j = await getJSON("https://api.blockchain.info/charts/market-price?timespan=all&format=json&sampled=false", {
+    headers: { "Accept-Language": "en" },
+  });
+  return (j?.values || []).map((v) => [isoOf(v.x * 1000), v.y]).filter((r) => r[1] > 0);
+}
+
+async function ipeadata(code) {
+  const j = await getJSON(`https://www.ipeadata.gov.br/api/odata4/ValoresSerie(SERCODIGO='${code}')`);
+  return (j?.value || [])
+    .filter((x) => x.VALVALOR != null && x.VALDATA)
+    .map((x) => [x.VALDATA.slice(0, 10), x.VALVALOR])
+    .sort((a, b) => (a[0] < b[0] ? -1 : 1));
 }
 
 async function bitstamp(fromISO, toISO) {
@@ -190,51 +178,28 @@ async function loadPrevious() {
 const SOURCES = {
   btc: {
     nome: "Bitcoin (US$)",
-    fonte: "Yahoo Finance (BTC-USD); antes de 17/09/2014, Bitstamp",
+    fonte: "Bitstamp (BTC/USD, fechamento diário)",
     rules: { minPerYear: 360, maxStaleDays: 3, maxDailyMove: 0.6 },
     async get() {
-      let y;
       try {
-        y = await yahoo("BTC-USD");
+        return { rows: await bitstamp(START, TODAY) };
       } catch (e) {
-        console.warn("  Yahoo BTC falhou, usando só Bitstamp:", e.message);
-        return { rows: await bitstamp(START, TODAY), fonte: "Bitstamp (BTC/USD)" };
+        console.warn("  Bitstamp falhou, usando blockchain.com:", e.message);
+        return { rows: await blockchainCom(), fonte: "blockchain.com (preço de mercado em US$)" };
       }
-      const firstY = y[0][0];
-      const early = firstY > START ? await bitstamp(START, isoOf(Date.parse(firstY) - DAY)) : [];
-      return { rows: [...early.filter((r) => r[0] < firstY), ...y] };
     },
-  },
-  ibov: {
-    nome: "Ibovespa (pontos)",
-    fonte: "Yahoo Finance (^BVSP)",
-    rules: { minPerYear: 240, maxStaleDays: 10, maxDailyMove: 0.25 },
-    get: async () => ({ rows: await yahoo("^BVSP") }),
-  },
-  spx: {
-    nome: "S&P 500 com dividendos (US$)",
-    fonte: "Yahoo Finance (^SP500TR)",
-    rules: { minPerYear: 240, maxStaleDays: 10, maxDailyMove: 0.25 },
-    get: async () => ({ rows: await yahoo("^SP500TR") }),
-  },
-  ouro: {
-    nome: "Ouro (US$/onça troy)",
-    fonte: "Yahoo Finance (GC=F, COMEX)",
-    rules: { minPerYear: 240, maxStaleDays: 10, maxDailyMove: 0.2 },
-    get: async () => ({ rows: await yahoo("GC=F") }),
   },
   dolar: {
     nome: "Dólar (R$ por US$)",
     fonte: "Banco Central do Brasil — PTAX venda (SGS 1)",
     rules: { minPerYear: 240, maxStaleDays: 10, maxDailyMove: 0.12 },
-    async get() {
-      try {
-        return { rows: await sgs(1) };
-      } catch (e) {
-        console.warn("  PTAX falhou, usando Yahoo BRL=X:", e.message);
-        return { rows: await yahoo("BRL=X"), fonte: "Yahoo Finance (BRL=X)" };
-      }
-    },
+    get: async () => ({ rows: await sgs(1) }),
+  },
+  ibov: {
+    nome: "Ibovespa (pontos)",
+    fonte: "Ipeadata — Ibovespa, fechamento (GM366_IBVSP366, dado da B3)",
+    rules: { minPerYear: 240, maxStaleDays: 10, maxDailyMove: 0.25 },
+    get: async () => ({ rows: await ipeadata("GM366_IBVSP366") }),
   },
   cdi: {
     nome: "CDI (índice acumulado, 100% do CDI)",
@@ -255,10 +220,34 @@ const SOURCES = {
       if (next <= TODAY) rows.push([next, idx]);
       return { rows };
     },
+  ipca: {
+    nome: "Inflação — IPCA (índice acumulado)",
+    fonte: "Banco Central do Brasil — IPCA mensal (SGS 433), distribuído dia a dia dentro de cada mês",
+    rules: { minPerYear: 360, maxStaleDays: 75, maxDailyMove: 0.01 },
+    async get() {
+      const monthly = await sgs(433); // [AAAA-MM-01, % no mês]
+      if (monthly.some(([, r]) => r < -3 || r > 5)) throw new Error("IPCA mensal fora do intervalo esperado");
+      let idx = 1;
+      const rows = [];
+      for (const [d, r] of monthly) {
+        const y = +d.slice(0, 4);
+        const m = +d.slice(5, 7);
+        const dim = new Date(Date.UTC(y, m, 0)).getUTCDate();
+        for (let day = 1; day <= dim; day++) {
+          rows.push([`${d.slice(0, 7)}-${String(day).padStart(2, "0")}`, idx * Math.pow(1 + r / 100, (day - 1) / dim)]);
+        }
+        idx *= 1 + r / 100;
+      }
+      const lastM = monthly[monthly.length - 1][0];
+      const nextM = new Date(Date.UTC(+lastM.slice(0, 4), +lastM.slice(5, 7), 1)).toISOString().slice(0, 10);
+      if (nextM <= TODAY) rows.push([nextM, idx]);
+      return { rows, extra: { ultimoMes: lastM.slice(0, 7) } };
+    },
+  },
   },
 };
 
-const DECIMALS = { btc: 2, ibov: 0, spx: 2, ouro: 2, dolar: 4, cdi: 8 };
+const DECIMALS = { btc: 2, dolar: 4, ibov: 0, cdi: 8, ipca: 8 };
 
 async function main() {
   const { json: prevJson, rows: prevRows } = await loadPrevious();
@@ -279,6 +268,7 @@ async function main() {
         ultimaCotacao: rows[rows.length - 1][0],
         pontos: rows.length,
         verificadoEm: new Date().toISOString(),
+        ...(got.extra || {}),
       };
       console.log(`✓ ${key}: ${rows.length} cotações, última ${status[key].ultimaCotacao} (${Date.now() - t0} ms)`);
     } catch (e) {

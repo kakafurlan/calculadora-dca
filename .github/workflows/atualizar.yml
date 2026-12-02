@@ -1,6 +1,6 @@
 name: Atualizar cotações e publicar
 
-# Coleta as cotações reais (Yahoo Finance, Bitstamp, Banco Central), grava data/precos.json
+# Coleta as cotações reais (Bitstamp, Banco Central, Ipeadata), grava data/precos.json
 # e publica o site no GitHub Pages. Roda a cada 3 horas, a pedido (botão "Run workflow")
 # e a cada alteração no código.
 on:
@@ -29,7 +29,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Coletar cotações
+      - name: Coletar e validar cotações
         run: node scripts/collect.mjs
       - name: Gravar no repositório
         run: |
