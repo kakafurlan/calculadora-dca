@@ -1,0 +1,63 @@
+name: Atualizar cotações e publicar
+
+# Coleta as cotações reais (Yahoo Finance, Bitstamp, Banco Central), grava data/precos.json
+# e publica o site no GitHub Pages. Roda a cada 3 horas, a pedido (botão "Run workflow")
+# e a cada alteração no código.
+on:
+  schedule:
+    - cron: "23 */3 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ["data/**", "**.md"]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: calculadora-dca
+  cancel-in-progress: false
+
+jobs:
+  coletar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Coletar cotações
+        run: node scripts/collect.mjs
+      - name: Gravar no repositório
+        run: |
+          git config user.name  "calculadora-dca-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || git commit -m "cotações: atualização automática $(date -u +'%Y-%m-%d %H:%M') UTC"
+          git push
+
+  publicar:
+    needs: coletar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/configure-pages@v5
+      - name: Montar o site
+        run: |
+          mkdir _site
+          cp -r index.html 404.html robots.txt sitemap.xml assets vendor data _site/
+          [ -f CNAME ] && cp CNAME _site/ || true
+          touch _site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
