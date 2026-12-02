@@ -92,8 +92,14 @@
             <button type="button" role="radio" data-anos="10">10 anos</button>
           </div>
           <div class="desde">
-            <label for="inicio">ou escolha o mês de início</label>
-            <input type="month" id="inicio" min="2014-01" />
+            <span id="desde-rot">ou escolha o início</span>
+            <select id="mes" aria-labelledby="desde-rot" aria-label="Mês de início">
+              <option value="">mês</option>
+              <option value="01">jan</option><option value="02">fev</option><option value="03">mar</option><option value="04">abr</option>
+              <option value="05">mai</option><option value="06">jun</option><option value="07">jul</option><option value="08">ago</option>
+              <option value="09">set</option><option value="10">out</option><option value="11">nov</option><option value="12">dez</option>
+            </select>
+            <select id="ano" aria-label="Ano de início"><option value="">ano</option></select>
           </div>
         </div>
 

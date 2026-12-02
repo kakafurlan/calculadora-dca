@@ -193,7 +193,7 @@
     $("#d-pos").innerHTML = `<span class="badge ${ganho >= 0 ? "badge--pos" : "badge--neg"}">${pct(ganho)}</span> sobre ${brl.format(r.investido)} investidos em ${num(r.aportes)} aporte${r.aportes > 1 ? "s" : ""}`;
 
     $("#k-investido").textContent = brl.format(r.investido);
-    $("#k-btc").textContent = num(r.btc, 8) + " BTC";
+    $("#k-btc").textContent = num(r.btc, r.btc >= 1 ? 4 : 8) + " BTC";
     $("#k-btc").title = num(r.btc, 8) + " BTC";
     $("#k-sats").textContent = num(Math.round(r.btc * 1e8)) + " sats";
     $("#k-medio").textContent = brl.format(r.investido / r.btc);
@@ -202,7 +202,9 @@
     renderRanking(r, desde, freq);
     renderGrafico(r);
     atualizarCompartilhar(r, desde, freq);
-    history.replaceState(null, "", urlAtual());
+    try {
+      history.replaceState(null, "", urlAtual());
+    } catch {}
   }
 
   function renderRanking(r, desde, freq) {
@@ -355,8 +357,9 @@
     marcar($("#freq"), `[data-v="${estado.freq}"]`);
     marcar($("#escala"), `[data-v="${estado.escala}"]`);
     marcar($("#periodo"), estado.inicio ? "_" : `[data-anos="${estado.anos}"]`);
-    $("#inicio").value = estado.inicio || "";
-    $("#inicio").classList.toggle("ativo", !!estado.inicio);
+    $("#ano").value = estado.inicio ? estado.inicio.slice(0, 4) : "";
+    $("#mes").value = estado.inicio ? estado.inicio.slice(5, 7) : "";
+    $(".desde").classList.toggle("ativo", !!estado.inicio);
   }
 
   function ligarControles() {
@@ -389,12 +392,24 @@
       sincronizarControles();
       render();
     });
-    $("#inicio").addEventListener("change", (e) => {
-      const v = e.target.value;
-      if (/^\d{4}-\d{2}$/.test(v) && D && v + "-01" >= D.inicio.slice(0, 8) + "01" && v <= D.fim.slice(0, 7)) estado.inicio = v;
-      else if (!v) estado.inicio = null;
+    const escolherInicio = () => {
+      const ano = $("#ano").value;
+      const mes = $("#mes").value;
+      if (!ano || !mes || !D) return; // espera os dois
+      let v = `${ano}-${mes}`;
+      if (v < D.inicio.slice(0, 7)) v = D.inicio.slice(0, 7);
+      if (v > D.fim.slice(0, 7)) v = D.fim.slice(0, 7);
+      estado.inicio = v;
       sincronizarControles();
       render();
+    };
+    $("#ano").addEventListener("change", () => {
+      if (!$("#mes").value) $("#mes").value = "01";
+      escolherInicio();
+    });
+    $("#mes").addEventListener("change", () => {
+      if (!$("#ano").value && D) $("#ano").value = String(new Date(D.t0 + (D.n - 1) * DAY).getUTCFullYear() - 1);
+      escolherInicio();
     });
     $("#escala").addEventListener("click", (e) => {
       const b = e.target.closest("button");
@@ -464,7 +479,9 @@
       if (!r.ok) throw new Error("HTTP " + r.status);
       const j = await r.json();
       D = { ...j, inicio: j.datas.inicio, fim: j.datas.fim, n: j.datas.n, t0: Date.parse(j.datas.inicio + "T00:00:00Z") };
-      $("#inicio").max = D.fim.slice(0, 7);
+      const anoFim = +D.fim.slice(0, 4);
+      for (let y = anoFim; y >= +D.inicio.slice(0, 4); y--) $("#ano").insertAdjacentHTML("beforeend", `<option value="${y}">${y}</option>`);
+      sincronizarControles();
       render();
       renderFontes();
       aoVivo();

@@ -69,6 +69,7 @@ button { font: inherit; color: inherit; }
 .marca img { height: 36px; width: auto; }
 .marca__tag { font-size: 13px; font-weight: 600; color: var(--texto-2); padding-left: 12px; border-left: 1px solid var(--borda-forte); line-height: 1.2; }
 .topo__acoes { display: flex; align-items: center; gap: 14px; }
+.aovivo[hidden] { display: none; }
 .aovivo { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--texto-2); white-space: nowrap; }
 .aovivo i { width: 7px; height: 7px; border-radius: 50%; background: var(--verde); box-shadow: 0 0 0 0 rgba(61, 220, 151, 0.6); animation: pulso 2s infinite; }
 .aovivo strong { color: var(--texto); font-weight: 700; }
@@ -95,7 +96,7 @@ button { font: inherit; color: inherit; }
 /* ---------- painéis ---------- */
 .painel { background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.025)); border: 1px solid var(--borda); border-radius: var(--raio); box-shadow: var(--sombra); }
 
-.calc { display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: start; }
+.calc { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 20px; align-items: start; }
 .controles { padding: 26px; position: sticky; top: 88px; }
 .resultado { display: grid; gap: 20px; min-width: 0; }
 
@@ -121,10 +122,11 @@ button { font: inherit; color: inherit; }
 .chips button { border: 1px solid var(--borda); background: rgba(0, 0, 0, 0.18); padding: 9px 6px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--texto-2); cursor: pointer; transition: all 0.2s; }
 .chips button:hover { border-color: var(--borda-forte); color: var(--texto); }
 .chips button[aria-checked="true"] { border-color: var(--laranja); color: var(--texto); background: rgba(255, 145, 0, 0.14); }
-.desde { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
-.desde label { font-size: 13px; color: var(--texto-3); font-weight: 500; }
-.desde input { background: rgba(0, 0, 0, 0.22); border: 1px solid var(--borda); border-radius: 10px; color: var(--texto); font: inherit; font-size: 14px; font-weight: 600; padding: 7px 10px; color-scheme: dark; }
-.desde input.ativo { border-color: var(--laranja); }
+.desde { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.desde span { font-size: 13px; color: var(--texto-3); font-weight: 500; margin-right: auto; }
+.desde select { appearance: none; -webkit-appearance: none; background: rgba(0, 0, 0, 0.22) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238f86a6' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center; border: 1px solid var(--borda); border-radius: 999px; color: var(--texto); font: inherit; font-size: 14px; font-weight: 600; padding: 7px 28px 7px 12px; cursor: pointer; color-scheme: dark; }
+.desde select:hover { border-color: var(--borda-forte); }
+.desde.ativo select { border-color: var(--laranja); background-color: rgba(255, 145, 0, 0.14); }
 
 .mais { border-top: 1px solid var(--borda); margin-top: 22px; padding-top: 16px; }
 .mais summary { cursor: pointer; font-size: 14px; font-weight: 700; color: var(--texto-2); list-style: none; display: flex; align-items: center; justify-content: space-between; }
@@ -217,7 +219,7 @@ button { font: inherit; color: inherit; }
 
 /* ---------- responsivo ---------- */
 @media (max-width: 1060px) {
-  .calc { grid-template-columns: 1fr; }
+  .calc { grid-template-columns: minmax(0, 1fr); }
   .controles { position: static; }
   .cards { grid-template-columns: repeat(2, 1fr); }
   .ranking li { grid-template-columns: 28px 1fr 130px 90px; }
@@ -229,7 +231,9 @@ button { font: inherit; color: inherit; }
   .marca__tag, .aovivo { display: none !important; }
   .hero { padding: 40px 0 28px; }
   .controles, .destaque { padding: 22px; }
-  .kpis { grid-template-columns: repeat(2, 1fr); }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi { padding: 12px 13px; }
+  .kpi strong { font-size: 15.5px; }
   .chart { height: 320px; }
   .grafico { padding: 16px 12px 8px; }
   .cards, .fontes { grid-template-columns: 1fr; }
