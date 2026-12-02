@@ -220,6 +220,7 @@ const SOURCES = {
       if (next <= TODAY) rows.push([next, idx]);
       return { rows };
     },
+  },
   ipca: {
     nome: "Inflação — IPCA (índice acumulado)",
     fonte: "Banco Central do Brasil — IPCA mensal (SGS 433), distribuído dia a dia dentro de cada mês",
@@ -243,7 +244,6 @@ const SOURCES = {
       if (nextM <= TODAY) rows.push([nextM, idx]);
       return { rows, extra: { ultimoMes: lastM.slice(0, 7) } };
     },
-  },
   },
 };
 
@@ -323,6 +323,7 @@ async function main() {
   if (prevJson && strip(prevJson) === strip(out)) {
     console.log("Sem cotações novas.");
   } else {
+    await fs.mkdir("data", { recursive: true });
     await fs.writeFile(OUT, JSON.stringify(out));
     console.log(`Gravado ${OUT}: ${n} dias (${START} → ${end}), ${failures} fonte(s) com falha.`);
   }

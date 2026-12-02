@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://calculadoradca.areabitcoin.com.br/sitemap.xml
