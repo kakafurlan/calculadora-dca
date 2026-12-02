@@ -4,9 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Calculadora DCA Bitcoin: simule aportes recorrentes com dados reais | Area Bitcoin</title>
-  <meta name="description" content="Quanto você teria hoje se tivesse comprado bitcoin todo mês? Simule aportes recorrentes (DCA) com cotações reais desde 2014 e compare com Ibovespa, dólar, CDI e inflação." />
+  <meta name="description" content="Quanto você teria hoje se tivesse guardado bitcoin todo mês? Simule aportes recorrentes (DCA) com cotações reais desde 2014 e compare com Ibovespa, dólar, CDI e inflação." />
   <link rel="canonical" href="https://calculadoradca.areabitcoin.com.br/" />
-  <meta name="theme-color" content="#150C29" />
+  <meta name="theme-color" content="#0C0A10" />
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
 
   <meta property="og:type" content="website" />
@@ -39,191 +39,216 @@
   </script>
 </head>
 <body>
-  <div class="glow" aria-hidden="true"></div>
+  <div class="grao" aria-hidden="true"></div>
 
-  <header class="topo">
-    <div class="wrap topo__in">
-      <a class="marca" href="https://www.areabitcoin.com.br" aria-label="Area Bitcoin — página inicial">
+  <header class="nav">
+    <div class="wrap nav__in">
+      <a class="nav__marca" href="https://www.areabitcoin.com.br" aria-label="Area Bitcoin, página inicial">
         <img src="assets/img/logo-area-bitcoin.svg" alt="Area Bitcoin" width="104" height="36" />
-        <span class="marca__tag">Calculadora DCA</span>
       </a>
-      <div class="topo__acoes">
-        <span class="aovivo" id="aovivo" hidden><i></i><span id="aovivo-txt"></span></span>
-        <a class="btn btn--laranja btn--sm" href="https://www.areabitcoin.com.br/?utm_source=calculadoradca&utm_medium=site&utm_campaign=topo">Conheça a Area</a>
+      <nav class="nav__links" aria-label="Seções da calculadora">
+        <a href="#simular">Simular</a>
+        <a href="#jornada">Jornada</a>
+        <a href="#aportes">Aportes</a>
+        <a href="#comparar">Comparar</a>
+        <a href="#duvidas">Dúvidas</a>
+      </nav>
+      <div class="nav__dir">
+        <span class="ticker" id="ticker" hidden><i></i>BTC <strong id="ticker-v"></strong></span>
+        <a class="btn btn--laranja" href="https://www.areabitcoin.com.br/?utm_source=calculadoradca&utm_medium=site&utm_campaign=topo">Conheça a Area</a>
       </div>
     </div>
   </header>
 
   <main>
-    <section class="hero wrap">
-      <p class="selo"><span class="ponto"></span> Cotações reais, atualizadas todo dia</p>
-      <h1>Quanto você teria hoje se tivesse <span class="grad">guardado bitcoin</span> todo mês?</h1>
-      <p class="hero__sub">Simule aportes recorrentes (DCA) com o preço real do bitcoin desde 2014 e compare os mesmos aportes no Ibovespa, no dólar, no CDI e com a inflação.</p>
+    <!-- HERO: a própria calculadora -->
+    <section class="hero" id="simular">
+      <div class="hero__fundo" aria-hidden="true"></div>
+      <div class="wrap hero__grid">
+        <div class="hero__txt">
+          <h1 class="kicker">Calculadora DCA de bitcoin <span>· cotações reais desde 2014</span></h1>
+
+          <form class="frase" id="form" autocomplete="off" onsubmit="return false" aria-label="Monte sua simulação">
+            <span>Se eu tivesse guardado</span>
+            <label class="ctl ctl--valor"><span class="sr">Valor de cada aporte em reais</span><em>R$</em><input id="valor" inputmode="decimal" value="200" size="4" /></label>
+            <span>em bitcoin</span>
+            <label class="ctl"><span class="sr">Frequência</span>
+              <select id="freq">
+                <option value="diario">todo dia</option>
+                <option value="semanal">toda semana</option>
+                <option value="quinzenal">a cada 15 dias</option>
+                <option value="mensal" selected>todo mês</option>
+              </select>
+            </label>
+            <span>desde</span>
+            <label class="ctl"><span class="sr">Mês de início</span>
+              <select id="mes">
+                <option value="01">janeiro</option><option value="02">fevereiro</option><option value="03">março</option><option value="04">abril</option>
+                <option value="05">maio</option><option value="06">junho</option><option value="07">julho</option><option value="08">agosto</option>
+                <option value="09">setembro</option><option value="10">outubro</option><option value="11">novembro</option><option value="12">dezembro</option>
+              </select>
+            </label>
+            <span>de</span>
+            <label class="ctl"><span class="sr">Ano de início</span><select id="ano"></select></label><span>,</span>
+          </form>
+
+          <p class="hoje">hoje eu teria</p>
+          <p class="total" id="total" aria-live="polite">R$ —</p>
+
+          <div class="resumo">
+            <span><b id="r-investido">—</b> investidos em <b id="r-aportes">—</b> aportes</span>
+            <span class="tag" id="r-ret">—</span>
+            <span><b id="r-sats">—</b> sats</span>
+          </div>
+
+          <div class="atalhos" role="group" aria-label="Atalhos de período">
+            <span>Começar há</span>
+            <button type="button" data-anos="1">1 ano</button>
+            <button type="button" data-anos="2">2 anos</button>
+            <button type="button" data-anos="4">4 anos</button>
+            <button type="button" data-anos="6">6 anos</button>
+            <button type="button" data-anos="8">8 anos</button>
+            <button type="button" data-anos="10">10 anos</button>
+            <button type="button" data-anos="max">desde 2014</button>
+          </div>
+
+          <details class="extra" id="extra">
+            <summary>Somar um valor no primeiro dia</summary>
+            <label class="ctl ctl--mini"><em>+ R$</em><input id="inicial" inputmode="decimal" value="0" size="6" /><span class="sr">Aporte inicial</span></label>
+            <small>além dos aportes recorrentes</small>
+          </details>
+        </div>
+
+        <figure class="escada" id="escada">
+          <figcaption class="escada__cap">
+            <strong>Sua escada de sats</strong>
+            <span>Em reais, o valor sobe e desce. Em sats, sua pilha só cresce, degrau por degrau.</span>
+          </figcaption>
+          <svg id="escada-svg" role="img" aria-label="Escada isométrica com os sats acumulados em cada período"></svg>
+          <div class="escada__tip" id="escada-tip" hidden></div>
+        </figure>
+      </div>
     </section>
 
-    <section class="wrap calc" aria-label="Simulador">
-      <form class="painel controles" id="form" autocomplete="off" onsubmit="return false">
-        <div class="campo">
-          <label for="valor">Quanto você guardaria</label>
-          <div class="dinheiro">
-            <span class="dinheiro__moeda">R$</span>
-            <input id="valor" name="valor" inputmode="decimal" value="200" />
-          </div>
+    <!-- JORNADA -->
+    <section class="secao" id="jornada">
+      <div class="wrap">
+        <div class="secao__cab revela">
+          <p class="kicker">A jornada</p>
+          <h2>Bitcoin <u>sobe e desce</u>. Quem aporta com constância atravessa os ciclos.</h2>
+          <p>Passe o mouse ou o dedo pelo gráfico para ver cada dia. Os marcadores mostram os acontecimentos que mexeram com o preço.</p>
         </div>
 
-        <div class="campo">
-          <span class="rotulo" id="freq-rot">A cada</span>
-          <div class="seg" role="radiogroup" aria-labelledby="freq-rot" id="freq">
-            <button type="button" role="radio" data-v="diario">Dia</button>
-            <button type="button" role="radio" data-v="semanal">Semana</button>
-            <button type="button" role="radio" data-v="quinzenal">15 dias</button>
-            <button type="button" role="radio" data-v="mensal" aria-checked="true">Mês</button>
-          </div>
-        </div>
-
-        <div class="campo">
-          <span class="rotulo" id="per-rot">Começando há</span>
-          <div class="chips" role="radiogroup" aria-labelledby="per-rot" id="periodo">
-            <button type="button" role="radio" data-anos="1">1 ano</button>
-            <button type="button" role="radio" data-anos="2">2 anos</button>
-            <button type="button" role="radio" data-anos="4" aria-checked="true">4 anos</button>
-            <button type="button" role="radio" data-anos="6">6 anos</button>
-            <button type="button" role="radio" data-anos="8">8 anos</button>
-            <button type="button" role="radio" data-anos="10">10 anos</button>
-          </div>
-          <div class="desde">
-            <span id="desde-rot">ou escolha o início</span>
-            <select id="mes" aria-labelledby="desde-rot" aria-label="Mês de início">
-              <option value="">mês</option>
-              <option value="01">jan</option><option value="02">fev</option><option value="03">mar</option><option value="04">abr</option>
-              <option value="05">mai</option><option value="06">jun</option><option value="07">jul</option><option value="08">ago</option>
-              <option value="09">set</option><option value="10">out</option><option value="11">nov</option><option value="12">dez</option>
-            </select>
-            <select id="ano" aria-label="Ano de início"><option value="">ano</option></select>
-          </div>
-        </div>
-
-        <details class="mais">
-          <summary>Aporte inicial</summary>
-          <div class="campo">
-            <label for="inicial">Valor guardado no primeiro dia <small>(opcional)</small></label>
-            <div class="dinheiro">
-              <span class="dinheiro__moeda">R$</span>
-              <input id="inicial" name="inicial" inputmode="decimal" value="0" />
+        <div class="jornada revela">
+          <div class="painel painel--grafico">
+            <div class="ferramentas">
+              <div class="seg" role="radiogroup" aria-label="Unidade do gráfico" id="unidade">
+                <button type="button" role="radio" data-v="brl" aria-checked="true">Em reais</button>
+                <button type="button" role="radio" data-v="sats">Em sats</button>
+              </div>
+              <div class="legenda" id="legenda" aria-label="Comparar no gráfico"></div>
+              <div class="seg seg--mini" role="radiogroup" aria-label="Escala" id="escala">
+                <button type="button" role="radio" data-v="linear" aria-checked="true">Linear</button>
+                <button type="button" role="radio" data-v="log">Log</button>
+              </div>
             </div>
+            <div id="g-jornada" class="grafico grafico--grande" role="img" aria-label="Evolução do valor dos seus aportes em bitcoin"></div>
+            <div class="eventos" id="eventos" aria-label="Acontecimentos no período"></div>
           </div>
-        </details>
-      </form>
 
-      <div class="resultado">
-        <div class="painel destaque" id="destaque" aria-live="polite">
-          <p class="destaque__pre" id="d-pre">Carregando as cotações…</p>
-          <p class="destaque__valor" id="d-valor">&nbsp;</p>
-          <p class="destaque__pos" id="d-pos">&nbsp;</p>
-          <div class="kpis">
-            <div class="kpi"><span>Total investido</span><strong id="k-investido">—</strong></div>
-            <div class="kpi"><span>Bitcoin acumulado</span><strong id="k-btc">—</strong><em id="k-sats"></em></div>
-            <div class="kpi"><span>Preço médio pago</span><strong id="k-medio">—</strong></div>
-            <div class="kpi"><span>Bitcoin hoje</span><strong id="k-preco">—</strong></div>
-          </div>
-        </div>
-
-        <div class="painel grafico">
-          <div class="grafico__topo">
-            <div class="legenda" id="legenda" aria-label="Mostrar ou esconder ativos no gráfico"></div>
-            <div class="seg seg--mini" role="radiogroup" aria-label="Escala do gráfico" id="escala">
-              <button type="button" role="radio" data-v="linear" aria-checked="true">Linear</button>
-              <button type="button" role="radio" data-v="log">Log</button>
-            </div>
-          </div>
-          <div id="chart" class="chart" role="img" aria-label="Gráfico da evolução do patrimônio em cada ativo"></div>
+          <div class="numeros" id="numeros"></div>
         </div>
       </div>
     </section>
 
-    <section class="wrap bloco" aria-labelledby="cmp-titulo">
-      <div class="bloco__cab">
-        <h2 id="cmp-titulo">E se os mesmos aportes fossem para outro lugar?</h2>
-        <p id="cmp-sub">Mesmo valor, mesmas datas, mesma estratégia.</p>
-      </div>
-      <ol class="ranking" id="ranking"></ol>
-      <p class="nota" id="cmp-nota"></p>
-      <div class="compartilhar">
-        <span>Compartilhe esta simulação:</span>
-        <button type="button" class="btn btn--vidro btn--sm" id="copiar">Copiar link</button>
-        <a class="btn btn--vidro btn--sm" id="whats" target="_blank" rel="noopener">WhatsApp</a>
-        <a class="btn btn--vidro btn--sm" id="xis" target="_blank" rel="noopener">X</a>
-      </div>
-    </section>
-
-    <section class="wrap bloco" aria-labelledby="dca-titulo">
-      <div class="bloco__cab">
-        <p class="olho">Entenda a estratégia</p>
-        <h2 id="dca-titulo">O que é DCA?</h2>
-        <p>DCA vem de <em>Dollar Cost Averaging</em>, ou preço médio. Em vez de tentar acertar o melhor momento, você compra um valor fixo em intervalos regulares, faça chuva ou faça sol.</p>
-      </div>
-      <div class="cards">
-        <article class="card">
-          <h3>Tira o “timing” da equação</h3>
-          <p>Ninguém sabe o preço de amanhã. Comprando sempre, você compra mais satoshis quando o preço cai e menos quando sobe, e o preço médio se ajusta sozinho.</p>
-        </article>
-        <article class="card">
-          <h3>Tira a emoção da decisão</h3>
-          <p>Com uma regra simples e automática, você não precisa reagir a manchete, euforia ou pânico. A disciplina faz o trabalho.</p>
-        </article>
-        <article class="card">
-          <h3>Cabe em qualquer bolso</h3>
-          <p>Não precisa de muito dinheiro para começar. Um bitcoin tem 100 milhões de satoshis, e dá para guardar frações pequenas, com constância.</p>
-        </article>
-        <article class="card">
-          <h3>Pensado para o longo prazo</h3>
-          <p>O bitcoin é volátil no curto prazo. DCA é uma forma de atravessar os ciclos acumulando, para quem enxerga o bitcoin como reserva de valor.</p>
-        </article>
+    <!-- APORTES -->
+    <section class="secao secao--alt" id="aportes">
+      <div class="wrap">
+        <div class="secao__cab revela">
+          <p class="kicker">Cada aporte, um degrau</p>
+          <h2>Quando o preço cai, o mesmo real <u>compra mais sats</u>.</h2>
+          <p id="aportes-sub">É assim que o DCA puxa o seu preço médio para baixo sem você precisar adivinhar nada.</p>
+        </div>
+        <div class="aportes revela">
+          <div class="painel painel--grafico">
+            <div id="g-aportes" class="grafico" role="img" aria-label="Sats comprados em cada aporte e preço do bitcoin"></div>
+          </div>
+          <div class="destaques" id="destaques"></div>
+        </div>
       </div>
     </section>
 
-    <section class="wrap bloco cta" aria-labelledby="cta-titulo">
-      <div class="cta__txt">
-        <p class="olho">Da primeira compra à autocustódia</p>
-        <h2 id="cta-titulo">Guardar bitcoin é o começo. <span class="grad">Guardar do jeito certo</span> é o que faz a diferença.</h2>
-        <p>Na Area Bitcoin você aprende, do zero ao avançado, a comprar com segurança, sair das corretoras e ter a custódia das suas próprias chaves.</p>
-      </div>
-      <a class="btn btn--laranja btn--lg" href="https://www.areabitcoin.com.br/?utm_source=calculadoradca&utm_medium=site&utm_campaign=cta">Conhecer a plataforma</a>
-    </section>
-
-    <section class="wrap bloco" aria-labelledby="faq-titulo">
-      <div class="bloco__cab">
-        <h2 id="faq-titulo">Perguntas frequentes</h2>
-      </div>
-      <div class="faq">
-        <details><summary>De onde vêm os dados?</summary>
-          <p>Todas as cotações são reais, de fechamento diário, e são coletadas automaticamente várias vezes por dia em fontes públicas: o bitcoin na corretora Bitstamp, uma das mais antigas do mundo; o dólar (PTAX), o CDI e o IPCA no Banco Central do Brasil; e o Ibovespa no Ipeadata, com dado oficial da B3. Nenhum valor é estimado: se uma fonte sair do ar, a calculadora usa a última cotação real e mostra a data dela.</p></details>
-        <details><summary>Como a conta é feita?</summary>
-          <p>Em cada data de aporte, a calculadora compra o ativo pelo preço de fechamento daquele dia (ou do último dia útil anterior). No fim, multiplica tudo o que foi acumulado pelo preço mais recente. O bitcoin é cotado em dólar e convertido pelo dólar PTAX de cada dia, então a variação do câmbio também entra na conta.</p></details>
-        <details><summary>O que cada comparação significa?</summary>
-          <p><strong>Ibovespa:</strong> como se cada aporte comprasse o índice (que já considera os dividendos reinvestidos). <strong>Dólar:</strong> como se cada aporte comprasse dólar pela PTAX do dia. <strong>CDI:</strong> renda fixa rendendo 100% do CDI, antes do imposto de renda. <strong>Inflação (IPCA):</strong> quanto os seus aportes precisariam valer hoje só para manter o mesmo poder de compra. Nenhuma simulação desconta taxas, spread, impostos ou custos de custódia, que variam de pessoa para pessoa.</p></details>
-        <details><summary>Qual a melhor frequência para fazer DCA?</summary>
-          <p>A que você consegue manter. No longo prazo, a diferença de resultado entre aportes diários, semanais ou mensais costuma ser pequena; experimente na calculadora. Vale mais a constância e prestar atenção nas taxas de cada compra.</p></details>
-        <details><summary>DCA é melhor do que comprar tudo de uma vez?</summary>
-          <p>Depende do período. Quando o preço sobe muito logo depois, comprar tudo de uma vez rende mais; quando há quedas no caminho, o DCA costuma suavizar o preço médio. A grande vantagem do DCA é comportamental: você não precisa acertar o momento.</p></details>
-        <details><summary>O bitcoin não é volátil demais?</summary>
-          <p>No curto prazo, é bastante volátil, e a calculadora mostra isso: escolha períodos diferentes e veja simulações no positivo e no negativo. O DCA é justamente uma forma de lidar com a volatilidade, distribuindo as compras ao longo do tempo.</p></details>
-        <details><summary>Esta calculadora garante resultados futuros?</summary>
-          <p>Não. Ela mostra o que teria acontecido no passado, com dados reais. Rentabilidade passada não garante rentabilidade futura, e nada aqui é recomendação de investimento.</p></details>
-        <details><summary>Comprei bitcoin. E agora?</summary>
-          <p>O próximo passo é a autocustódia: tirar seus bitcoins da corretora e guardar as chaves com você. É isso que garante que o bitcoin é, de fato, seu. A Area Bitcoin ensina esse caminho passo a passo.</p></details>
+    <!-- COMPARAR -->
+    <section class="secao" id="comparar">
+      <div class="wrap">
+        <div class="secao__cab revela">
+          <p class="kicker">Comparar</p>
+          <h2>E se os mesmos aportes fossem <u>para outro lugar</u>?</h2>
+          <p id="cmp-sub">Mesmo valor, mesmas datas.</p>
+        </div>
+        <div class="comparar revela">
+          <ol class="ranking" id="ranking"></ol>
+          <aside class="derrete" id="derrete"></aside>
+        </div>
+        <div class="compartilhar revela">
+          <span>Compartilhe esta simulação</span>
+          <button type="button" class="btn btn--linha" id="copiar">Copiar link</button>
+          <a class="btn btn--linha" id="whats" target="_blank" rel="noopener">WhatsApp</a>
+          <a class="btn btn--linha" id="xis" target="_blank" rel="noopener">X</a>
+        </div>
       </div>
     </section>
 
-    <section class="wrap bloco metodo" aria-labelledby="fontes-titulo">
-      <h2 id="fontes-titulo">Fontes e atualização</h2>
+    <!-- CTA -->
+    <section class="cta" aria-labelledby="cta-t">
+      <div class="wrap cta__in">
+        <div>
+          <p class="cta__olho">Da primeira compra à autocustódia</p>
+          <h2 id="cta-t">Guardar bitcoin é o começo. Guardar do jeito certo é o que faz ele ser seu.</h2>
+          <p>Na Area Bitcoin você aprende, do zero ao avançado, a comprar com segurança, sair das corretoras e cuidar das suas próprias chaves.</p>
+        </div>
+        <a class="btn btn--preto btn--lg" href="https://www.areabitcoin.com.br/?utm_source=calculadoradca&utm_medium=site&utm_campaign=cta">Conhecer a plataforma</a>
+      </div>
+    </section>
+
+    <!-- ENTENDA + FAQ -->
+    <section class="secao" id="duvidas">
+      <div class="wrap entenda">
+        <div class="entenda__txt revela">
+          <p class="kicker">Entenda</p>
+          <h2>O que é <u>DCA</u>?</h2>
+          <p>DCA vem de <em>Dollar Cost Averaging</em>, a estratégia do preço médio. Em vez de tentar acertar o melhor dia para comprar, você compra um valor fixo em intervalos regulares, faça chuva ou faça sol.</p>
+          <p>Ninguém sabe o preço de amanhã. Comprando sempre, você compra mais satoshis quando o preço cai e menos quando sobe, e não precisa reagir a manchete, euforia ou pânico.</p>
+          <p>Um bitcoin tem 100 milhões de satoshis (sats). Dá para começar com pouco: o que importa é a constância.</p>
+        </div>
+        <div class="faq revela">
+          <details><summary>De onde vêm os dados?</summary>
+            <p>Todas as cotações são reais, de fechamento diário, coletadas automaticamente várias vezes por dia em fontes públicas: o bitcoin na corretora Bitstamp, uma das mais antigas do mundo; o dólar (PTAX), o CDI e o IPCA no Banco Central do Brasil; e o Ibovespa no Ipeadata, com dado oficial da B3. Nenhum valor é estimado: se uma fonte sair do ar, a calculadora usa a última cotação real e mostra a data dela.</p></details>
+          <details><summary>Como a conta é feita?</summary>
+            <p>Em cada data de aporte, a calculadora compra pelo preço de fechamento daquele dia (ou do último dia útil anterior). No fim, multiplica tudo o que foi acumulado pelo preço mais recente. O bitcoin é cotado em dólar e convertido pelo dólar PTAX de cada dia, então a variação do câmbio também entra na conta.</p></details>
+          <details><summary>O que cada comparação significa?</summary>
+            <p><strong>Ibovespa:</strong> como se cada aporte comprasse o índice, que já considera os dividendos reinvestidos. <strong>Dólar:</strong> como se cada aporte comprasse dólar pela PTAX do dia. <strong>CDI:</strong> renda fixa rendendo 100% do CDI, antes do imposto de renda. <strong>Inflação (IPCA):</strong> quanto os seus aportes precisariam valer hoje só para manter o mesmo poder de compra. Nenhuma simulação desconta taxas, spread, impostos ou custos de custódia.</p></details>
+          <details><summary>Qual a melhor frequência?</summary>
+            <p>A que você consegue manter. No longo prazo, a diferença entre aportes diários, semanais ou mensais costuma ser pequena: teste na calculadora. Vale mais a constância e ficar de olho nas taxas de cada compra.</p></details>
+          <details><summary>DCA é melhor do que comprar tudo de uma vez?</summary>
+            <p>Depende do período. Quando o preço sobe muito logo depois, comprar tudo de uma vez rende mais; quando há quedas no caminho, o DCA costuma suavizar o preço médio. A grande vantagem do DCA é comportamental: você não precisa acertar o momento.</p></details>
+          <details><summary>A calculadora garante resultados futuros?</summary>
+            <p>Não. Ela mostra o que teria acontecido no passado, com dados reais, inclusive nos períodos ruins. Rentabilidade passada não garante rentabilidade futura, e nada aqui é recomendação de investimento.</p></details>
+          <details><summary>Comprei bitcoin. E agora?</summary>
+            <p>O próximo passo é a autocustódia: tirar seus bitcoins da corretora e guardar as chaves com você. É isso que garante que o bitcoin é, de fato, seu. A Area Bitcoin ensina esse caminho passo a passo.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap fontes-sec" aria-labelledby="fontes-t">
+      <h2 id="fontes-t">Fontes e atualização</h2>
       <ul class="fontes" id="fontes"></ul>
     </section>
   </main>
 
   <footer class="rodape">
     <div class="wrap rodape__in">
-      <a href="https://www.areabitcoin.com.br" class="rodape__marca"><img src="assets/img/logo-area-bitcoin.svg" alt="Area Bitcoin" width="92" height="32" /></a>
+      <a href="https://www.areabitcoin.com.br"><img src="assets/img/logo-area-bitcoin.svg" alt="Area Bitcoin" width="92" height="32" /></a>
       <nav aria-label="Links da Area Bitcoin">
         <a href="https://www.areabitcoin.com.br">Plataforma</a>
         <a href="https://blog.areabitcoin.com.br">Blog</a>
@@ -231,7 +256,7 @@
         <a href="https://www.instagram.com/areabitcoin">Instagram</a>
         <a href="https://x.com/areabitcoin">X</a>
       </nav>
-      <p class="rodape__aviso">Ferramenta educacional. Simulações com dados históricos não garantem resultados futuros e não são recomendação de investimento. © <span id="ano"></span> Area Bitcoin.</p>
+      <p>Ferramenta educacional. Simulações com dados históricos não garantem resultados futuros e não são recomendação de investimento. © <span id="ano-rodape"></span> Area Bitcoin.</p>
     </div>
   </footer>
 
