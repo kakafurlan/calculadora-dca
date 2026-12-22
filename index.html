@@ -47,10 +47,8 @@
         <img src="assets/img/logo-area-bitcoin.svg" alt="Area Bitcoin" width="104" height="36" />
       </a>
       <nav class="nav__links" aria-label="Seções da calculadora">
-        <a href="#simular">Simular</a>
-        <a href="#jornada">Jornada</a>
-        <a href="#aportes">Aportes</a>
-        <a href="#comparar">Comparar</a>
+        <a href="#simulador">Simulador</a>
+        <a href="#monitor">Monitor</a>
         <a href="#duvidas">Dúvidas</a>
       </nav>
       <div class="nav__dir">
@@ -61,135 +59,188 @@
   </header>
 
   <main>
-    <!-- HERO: a própria calculadora -->
-    <section class="hero" id="simular">
-      <div class="hero__fundo" aria-hidden="true"></div>
-      <div class="wrap hero__grid">
-        <div class="hero__txt">
-          <h1 class="kicker">Calculadora DCA de bitcoin <span>· cotações reais desde 2014</span></h1>
-
-          <form class="frase" id="form" autocomplete="off" onsubmit="return false" aria-label="Monte sua simulação">
-            <span>Se eu tivesse guardado</span>
-            <label class="ctl ctl--valor"><span class="sr">Valor de cada aporte em reais</span><em>R$</em><input id="valor" inputmode="decimal" value="200" size="4" /></label>
-            <span>em bitcoin</span>
-            <label class="ctl"><span class="sr">Frequência</span>
-              <select id="freq">
-                <option value="diario">todo dia</option>
-                <option value="semanal">toda semana</option>
-                <option value="quinzenal">a cada 15 dias</option>
-                <option value="mensal" selected>todo mês</option>
-              </select>
-            </label>
-            <span>desde</span>
-            <label class="ctl"><span class="sr">Mês de início</span>
-              <select id="mes">
-                <option value="01">janeiro</option><option value="02">fevereiro</option><option value="03">março</option><option value="04">abril</option>
-                <option value="05">maio</option><option value="06">junho</option><option value="07">julho</option><option value="08">agosto</option>
-                <option value="09">setembro</option><option value="10">outubro</option><option value="11">novembro</option><option value="12">dezembro</option>
-              </select>
-            </label>
-            <span>de</span>
-            <label class="ctl"><span class="sr">Ano de início</span><select id="ano"></select></label><span>,</span>
-          </form>
-
-          <p class="hoje">hoje eu teria</p>
-          <p class="total" id="total" aria-live="polite">R$ —</p>
-
-          <div class="resumo">
-            <span><b id="r-investido">—</b> investidos em <b id="r-aportes">—</b> aportes</span>
-            <span class="tag" id="r-ret">—</span>
-            <span><b id="r-sats">—</b> sats</span>
+    <!-- 1. BANNER -->
+    <section class="banner">
+      <div class="banner__fundo" aria-hidden="true"></div>
+      <div class="wrap banner__grid">
+        <div class="banner__txt">
+          <p class="kicker">Calculadora DCA · Area Bitcoin</p>
+          <h1>Quanto você teria hoje se tivesse <u>guardado bitcoin</u> todo mês?</h1>
+          <p class="banner__sub">Simule aportes recorrentes com o preço real do bitcoin desde 2014 e compare o resultado com Ibovespa, dólar, CDI e inflação.</p>
+          <div class="banner__acoes">
+            <a class="btn btn--laranja btn--lg" href="#simulador">Simular agora</a>
+            <a class="btn btn--linha btn--lg" href="#duvidas">O que é DCA?</a>
           </div>
-
-          <div class="atalhos" role="group" aria-label="Atalhos de período">
-            <span>Começar há</span>
-            <button type="button" data-anos="1">1 ano</button>
-            <button type="button" data-anos="2">2 anos</button>
-            <button type="button" data-anos="4">4 anos</button>
-            <button type="button" data-anos="6">6 anos</button>
-            <button type="button" data-anos="8">8 anos</button>
-            <button type="button" data-anos="10">10 anos</button>
-            <button type="button" data-anos="max">desde 2014</button>
-          </div>
-
-          <details class="extra" id="extra">
-            <summary>Somar um valor no primeiro dia</summary>
-            <label class="ctl ctl--mini"><em>+ R$</em><input id="inicial" inputmode="decimal" value="0" size="6" /><span class="sr">Aporte inicial</span></label>
-            <small>além dos aportes recorrentes</small>
-          </details>
+          <ul class="selos" aria-label="Sobre os dados">
+            <li>Cotações reais, sem estimativa</li>
+            <li>Atualizada a cada 3 horas</li>
+            <li>Banco Central, B3 e Bitstamp</li>
+          </ul>
         </div>
 
         <figure class="escada" id="escada">
-          <figcaption class="escada__cap">
-            <strong>Sua escada de sats</strong>
-            <span>Em reais, o valor sobe e desce. Em sats, sua pilha só cresce, degrau por degrau.</span>
-          </figcaption>
-          <svg id="escada-svg" role="img" aria-label="Escada isométrica com os sats acumulados em cada período"></svg>
+          <div class="escada__card" id="exemplo" aria-live="polite">
+            <span id="ex-titulo">Exemplo real</span>
+            <strong id="ex-valor">—</strong>
+            <small id="ex-sub">&nbsp;</small>
+          </div>
+          <svg id="escada-svg" role="img" aria-label="Escada isométrica com os sats acumulados em cada ano do exemplo"></svg>
           <div class="escada__tip" id="escada-tip" hidden></div>
+          <figcaption>Cada degrau é um ano de aportes. Em reais, o valor sobe e desce; em sats, a pilha só cresce.</figcaption>
         </figure>
       </div>
     </section>
 
-    <!-- JORNADA -->
-    <section class="secao" id="jornada">
+    <!-- 2. SIMULADOR -->
+    <section class="secao" id="simulador">
       <div class="wrap">
-        <div class="secao__cab revela">
-          <p class="kicker">A jornada</p>
-          <h2>Bitcoin <u>sobe e desce</u>. Quem aporta com constância atravessa os ciclos.</h2>
-          <p>Passe o mouse ou o dedo pelo gráfico para ver cada dia. Os marcadores mostram os acontecimentos que mexeram com o preço.</p>
+        <div class="cab revela">
+          <p class="kicker">Simulador</p>
+          <h2>Monte o seu DCA</h2>
+          <p>Escolha quanto guardar, a frequência e há quanto tempo. O resultado e o gráfico mudam na hora.</p>
         </div>
 
-        <div class="jornada revela">
-          <div class="painel painel--grafico">
-            <div class="ferramentas">
-              <div class="seg" role="radiogroup" aria-label="Unidade do gráfico" id="unidade">
-                <button type="button" role="radio" data-v="brl" aria-checked="true">Em reais</button>
-                <button type="button" role="radio" data-v="sats">Em sats</button>
+        <div class="sim revela">
+          <form class="sim__ctl" id="form" autocomplete="off" onsubmit="return false" aria-label="Parâmetros da simulação">
+            <fieldset>
+              <legend>Quanto em cada aporte?</legend>
+              <div class="chips" id="valores">
+                <button type="button" data-v="10">R$ 10</button>
+                <button type="button" data-v="50">R$ 50</button>
+                <button type="button" data-v="100">R$ 100</button>
+                <button type="button" data-v="200">R$ 200</button>
+                <button type="button" data-v="500">R$ 500</button>
+                <button type="button" data-v="1000">R$ 1.000</button>
               </div>
-              <div class="legenda" id="legenda" aria-label="Comparar no gráfico"></div>
-              <div class="seg seg--mini" role="radiogroup" aria-label="Escala" id="escala">
+              <label class="campo-valor" for="valor"><span>Outro valor</span><em>R$</em><input id="valor" inputmode="decimal" value="100" /></label>
+            </fieldset>
+
+            <fieldset>
+              <legend>Com que frequência?</legend>
+              <div class="seg seg--4" id="freq" role="radiogroup" aria-label="Frequência">
+                <button type="button" role="radio" data-v="diario">Diário</button>
+                <button type="button" role="radio" data-v="semanal">Semanal</button>
+                <button type="button" role="radio" data-v="quinzenal">Quinzenal</button>
+                <button type="button" role="radio" data-v="mensal">Mensal</button>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Começando há quanto tempo?</legend>
+              <div class="chips chips--4" id="prazos">
+                <button type="button" data-anos="1">1 ano</button>
+                <button type="button" data-anos="2">2 anos</button>
+                <button type="button" data-anos="4">4 anos</button>
+                <button type="button" data-anos="6">6 anos</button>
+                <button type="button" data-anos="8">8 anos</button>
+                <button type="button" data-anos="10">10 anos</button>
+                <button type="button" data-anos="max" class="largo">Desde 2014</button>
+              </div>
+              <div class="desde" id="desde">
+                <span>ou a partir de</span>
+                <select id="mes" aria-label="Mês de início">
+                  <option value="01">jan</option><option value="02">fev</option><option value="03">mar</option><option value="04">abr</option>
+                  <option value="05">mai</option><option value="06">jun</option><option value="07">jul</option><option value="08">ago</option>
+                  <option value="09">set</option><option value="10">out</option><option value="11">nov</option><option value="12">dez</option>
+                </select>
+                <select id="ano" aria-label="Ano de início"></select>
+              </div>
+            </fieldset>
+
+            <details class="extra" id="extra">
+              <summary>Somar um valor no primeiro dia</summary>
+              <label class="campo-valor" for="inicial"><span>Aporte inicial</span><em>R$</em><input id="inicial" inputmode="decimal" value="0" /></label>
+            </details>
+          </form>
+
+          <div class="sim__res">
+            <div class="res__topo">
+              <div>
+                <p class="res__pre" id="res-pre">Hoje você teria</p>
+                <p class="res__total" id="total" aria-live="polite">R$ —</p>
+                <p class="res__pos"><span class="tag" id="r-ret">—</span> <span id="r-txt">—</span></p>
+              </div>
+              <div class="seg seg--mini" id="unidade" role="radiogroup" aria-label="Unidade do gráfico">
+                <button type="button" role="radio" data-v="brl" aria-checked="true">Reais</button>
+                <button type="button" role="radio" data-v="sats">Sats</button>
+              </div>
+            </div>
+            <div id="g-sim" class="grafico" role="img" aria-label="Evolução do valor do seu bitcoin e do total investido"></div>
+            <div class="cenarios">
+              <p>Mesma frequência e prazo, outros valores:</p>
+              <div class="cenarios__lista" id="cenarios"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. MONITOR -->
+    <section class="secao secao--alt" id="monitor">
+      <div class="wrap">
+        <div class="cab revela">
+          <p class="kicker">Monitor de resultados</p>
+          <h2>Os números da sua simulação</h2>
+          <p id="mon-sub">&nbsp;</p>
+        </div>
+
+        <div class="kpis revela" id="kpis"></div>
+
+        <div class="painel abas revela">
+          <div class="abas__lista" role="tablist" aria-label="Análises">
+            <button type="button" role="tab" id="t-comparar" aria-controls="p-comparar" aria-selected="true">Comparar ativos</button>
+            <button type="button" role="tab" id="t-tempo" aria-controls="p-tempo" aria-selected="false" tabindex="-1">Linha do tempo</button>
+            <button type="button" role="tab" id="t-aportes" aria-controls="p-aportes" aria-selected="false" tabindex="-1">Sats por aporte</button>
+            <button type="button" role="tab" id="t-freq" aria-controls="p-freq" aria-selected="false" tabindex="-1">Frequências</button>
+          </div>
+
+          <div class="aba" role="tabpanel" id="p-comparar" aria-labelledby="t-comparar">
+            <div class="aba__intro">
+              <h3>E se os mesmos aportes fossem para outro lugar?</h3>
+              <p>Mesmo valor, mesmas datas. Toque num ativo para mostrar ou esconder no gráfico.</p>
+            </div>
+            <div class="comparar">
+              <ol class="ranking" id="ranking"></ol>
+              <div id="g-comparar" class="grafico" role="img" aria-label="Evolução dos mesmos aportes em cada ativo"></div>
+            </div>
+            <p class="derrete" id="derrete"></p>
+          </div>
+
+          <div class="aba" role="tabpanel" id="p-tempo" aria-labelledby="t-tempo" hidden>
+            <div class="aba__intro">
+              <h3>Bitcoin sobe e desce. Quem aporta com constância atravessa os ciclos.</h3>
+              <p>Clique num acontecimento para ver o que ele fez com a sua simulação.</p>
+            </div>
+            <div class="ferr">
+              <div class="seg seg--mini" id="escala" role="radiogroup" aria-label="Escala">
                 <button type="button" role="radio" data-v="linear" aria-checked="true">Linear</button>
                 <button type="button" role="radio" data-v="log">Log</button>
               </div>
             </div>
-            <div id="g-jornada" class="grafico grafico--grande" role="img" aria-label="Evolução do valor dos seus aportes em bitcoin"></div>
-            <div class="eventos" id="eventos" aria-label="Acontecimentos no período"></div>
+            <div id="g-tempo" class="grafico grafico--alto" role="img" aria-label="Valor do seu bitcoin com os acontecimentos do período"></div>
+            <div class="eventos" id="eventos"></div>
           </div>
 
-          <div class="numeros" id="numeros"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- APORTES -->
-    <section class="secao secao--alt" id="aportes">
-      <div class="wrap">
-        <div class="secao__cab revela">
-          <p class="kicker">Cada aporte, um degrau</p>
-          <h2>Quando o preço cai, o mesmo real <u>compra mais sats</u>.</h2>
-          <p id="aportes-sub">É assim que o DCA puxa o seu preço médio para baixo sem você precisar adivinhar nada.</p>
-        </div>
-        <div class="aportes revela">
-          <div class="painel painel--grafico">
-            <div id="g-aportes" class="grafico" role="img" aria-label="Sats comprados em cada aporte e preço do bitcoin"></div>
+          <div class="aba" role="tabpanel" id="p-aportes" aria-labelledby="t-aportes" hidden>
+            <div class="aba__intro">
+              <h3>Quando o preço cai, o mesmo real compra mais sats.</h3>
+              <p id="aportes-sub">&nbsp;</p>
+            </div>
+            <div class="aportes">
+              <div id="g-aportes" class="grafico" role="img" aria-label="Sats comprados em cada aporte e preço do bitcoin"></div>
+              <div class="destaques" id="destaques"></div>
+            </div>
           </div>
-          <div class="destaques" id="destaques"></div>
-        </div>
-      </div>
-    </section>
 
-    <!-- COMPARAR -->
-    <section class="secao" id="comparar">
-      <div class="wrap">
-        <div class="secao__cab revela">
-          <p class="kicker">Comparar</p>
-          <h2>E se os mesmos aportes fossem <u>para outro lugar</u>?</h2>
-          <p id="cmp-sub">Mesmo valor, mesmas datas.</p>
+          <div class="aba" role="tabpanel" id="p-freq" aria-labelledby="t-freq" hidden>
+            <div class="aba__intro">
+              <h3>Diário, semanal, quinzenal ou mensal: faz diferença?</h3>
+              <p id="freq-sub">&nbsp;</p>
+            </div>
+            <div class="freqs" id="freqs"></div>
+          </div>
         </div>
-        <div class="comparar revela">
-          <ol class="ranking" id="ranking"></ol>
-          <aside class="derrete" id="derrete"></aside>
-        </div>
+
         <div class="compartilhar revela">
           <span>Compartilhe esta simulação</span>
           <button type="button" class="btn btn--linha" id="copiar">Copiar link</button>
@@ -211,7 +262,7 @@
       </div>
     </section>
 
-    <!-- ENTENDA + FAQ -->
+    <!-- DÚVIDAS -->
     <section class="secao" id="duvidas">
       <div class="wrap entenda">
         <div class="entenda__txt revela">
@@ -229,7 +280,7 @@
           <details><summary>O que cada comparação significa?</summary>
             <p><strong>Ibovespa:</strong> como se cada aporte comprasse o índice, que já considera os dividendos reinvestidos. <strong>Dólar:</strong> como se cada aporte comprasse dólar pela PTAX do dia. <strong>CDI:</strong> renda fixa rendendo 100% do CDI, antes do imposto de renda. <strong>Inflação (IPCA):</strong> quanto os seus aportes precisariam valer hoje só para manter o mesmo poder de compra. Nenhuma simulação desconta taxas, spread, impostos ou custos de custódia.</p></details>
           <details><summary>Qual a melhor frequência?</summary>
-            <p>A que você consegue manter. No longo prazo, a diferença entre aportes diários, semanais ou mensais costuma ser pequena: teste na calculadora. Vale mais a constância e ficar de olho nas taxas de cada compra.</p></details>
+            <p>A que você consegue manter. No longo prazo, a diferença entre aportes diários, semanais ou mensais costuma ser pequena: veja na aba Frequências do monitor. Vale mais a constância e ficar de olho nas taxas de cada compra.</p></details>
           <details><summary>DCA é melhor do que comprar tudo de uma vez?</summary>
             <p>Depende do período. Quando o preço sobe muito logo depois, comprar tudo de uma vez rende mais; quando há quedas no caminho, o DCA costuma suavizar o preço médio. A grande vantagem do DCA é comportamental: você não precisa acertar o momento.</p></details>
           <details><summary>A calculadora garante resultados futuros?</summary>
