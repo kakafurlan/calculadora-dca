@@ -104,16 +104,11 @@ u { text-decoration: none; background: linear-gradient(var(--vermelho), var(--ve
 
 .escada { position: relative; margin: 0; }
 .escada svg { width: 100%; aspect-ratio: 1 / .82; overflow: visible; }
-.escada .camada { transition: transform .4s cubic-bezier(.2, .7, .2, 1); will-change: transform; }
-.escada .degrau { cursor: pointer; }
-.escada .degrau.ativo .topo { fill: url(#gTopoHover); }
 .escada figcaption { margin-top: 6px; font-size: 14px; color: var(--ink-3); text-align: right; }
 .escada__card { position: absolute; left: 0; top: 4%; z-index: 2; padding: 16px 20px; border-radius: 16px; background: rgba(23, 18, 31, .92); border: 1px solid var(--linha-2); box-shadow: 0 24px 50px -20px rgba(0, 0, 0, .7); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); max-width: 300px; }
 .escada__card span { display: block; font-size: 13px; font-weight: 800; color: var(--laranja); }
 .escada__card strong { display: block; font-size: 34px; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin-top: 2px; }
 .escada__card small { display: block; font-size: 13.5px; color: var(--ink-3); line-height: 1.4; margin-top: 4px; }
-.escada__tip { position: absolute; z-index: 3; pointer-events: none; transform: translate(-50%, -110%); background: #fff; color: #0c0a10; padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.35; white-space: nowrap; box-shadow: 0 16px 40px -12px rgba(0, 0, 0, .6); font-variant-numeric: tabular-nums; }
-.escada__tip b { display: block; font-size: 16px; }
 
 /* ---------- seções ---------- */
 .secao { padding: 104px 0; }

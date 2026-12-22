@@ -314,7 +314,7 @@
       const [lx, ly] = base(n - 1);
       const tx = lx + (U[0] + V[0]) / 2;
       const ty = ly + (U[1] + V[1]) / 2 - hs[n - 1];
-      const etiqueta = `<g class="camada" data-p="1.4">
+      const etiqueta = `<g>
           <line x1="${tx.toFixed(3)}" y1="${(ty - 0.08).toFixed(3)}" x2="${tx.toFixed(3)}" y2="${(ty - 0.5).toFixed(3)}" stroke="#fff" stroke-width="0.016"/>
           <rect x="${(tx - 1.1).toFixed(3)}" y="${(ty - 0.96).toFixed(3)}" width="2.2" height="0.46" rx="0.23" fill="#fff"/>
           <text x="${tx.toFixed(3)}" y="${(ty - 0.66).toFixed(3)}" font-size="0.22" text-anchor="middle" font-weight="800" fill="#0c0a10">${qtd(gs[n - 1].total)}</text>
@@ -323,15 +323,13 @@
       const sombra = `<polygon points="${p([b0[0] + V[0] * 0.2, b0[1] + V[1] * 1.25])} ${p([bn[0] + U[0] + V[0] * 0.2, bn[1] + U[1] + V[1] * 1.25])} ${p([bn[0] + U[0] + V[0] * 1.5, bn[1] + U[1] + V[1] * 1.5])} ${p([b0[0] + V[0] * 1.5, b0[1] + V[1] * 1.5])}" fill="#000" opacity=".55" filter="url(#fBlur)"/>`;
       svg.innerHTML = `<defs>
           <linearGradient id="gTopo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB14A"/><stop offset="1" stop-color="#FF8A00"/></linearGradient>
-          <linearGradient id="gTopoHover" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#FFD9A8"/></linearGradient>
           <linearGradient id="gFrente" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D46A00"/><stop offset="1" stop-color="#7A3A00"/></linearGradient>
           <linearGradient id="gEsq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5B2BD6"/><stop offset="1" stop-color="#231247"/></linearGradient>
           <filter id="fBlur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="0.12"/></filter>
         </defs>
-        <g class="camada" data-p="0.4">${sombra}</g>
-        <g class="camada" data-p="0.8">${degraus}${rotulos}</g>
+        <g>${sombra}</g>
+        <g>${degraus}${rotulos}</g>
         ${etiqueta}`;
-      aplicarParallax();
     };
     if (reduzMotion) return desenhar(alvo);
     const passo = (t) => {
@@ -347,51 +345,6 @@
       if (!fim) requestAnimationFrame(passo);
     };
     requestAnimationFrame(passo);
-  }
-
-  let px = 0, py = 0;
-  function aplicarParallax() {
-    $$("#escada-svg .camada").forEach((g) => {
-      const f = +g.dataset.p;
-      g.style.transform = `translate(${(px * f * 14).toFixed(1)}px, ${(py * f * 9).toFixed(1)}px)`;
-    });
-  }
-  function ligarEscada() {
-    const fig = $("#escada");
-    const banner = $(".banner");
-    if (!reduzMotion && matchMedia("(pointer: fine)").matches) {
-      banner.addEventListener("pointermove", (e) => {
-        const r = banner.getBoundingClientRect();
-        px = (e.clientX - r.left) / r.width - 0.5;
-        py = (e.clientY - r.top) / r.height - 0.5;
-        aplicarParallax();
-      });
-      banner.addEventListener("pointerleave", () => {
-        px = py = 0;
-        aplicarParallax();
-      });
-    }
-    const tip = $("#escada-tip");
-    const mostrarTip = (e) => {
-      const g = e.target.closest(".degrau");
-      $$("#escada-svg .degrau.ativo").forEach((x) => x !== g && x.classList.remove("ativo"));
-      if (!g) return (tip.hidden = true);
-      g.classList.add("ativo");
-      const gr = escadaGrupos[+g.dataset.i];
-      if (!gr) return;
-      const fr = fig.getBoundingClientRect();
-      const br = $(".topo", g).getBoundingClientRect();
-      tip.style.left = br.left - fr.left + br.width / 2 + "px";
-      tip.style.top = br.top - fr.top + "px";
-      tip.innerHTML = `<b>${gr.rot}</b>+${qtd(gr.novos)} com ${brl.format(gr.reais)}<br>Total guardado: ${qtd(gr.total)}`;
-      tip.hidden = false;
-    };
-    fig.addEventListener("pointermove", mostrarTip);
-    fig.addEventListener("click", mostrarTip);
-    fig.addEventListener("pointerleave", () => {
-      tip.hidden = true;
-      $$("#escada-svg .degrau.ativo").forEach((x) => x.classList.remove("ativo"));
-    });
   }
 
   // ---------- gráficos (ECharts) ----------
@@ -901,7 +854,6 @@
     lerURL();
     ligar();
     observar();
-    ligarEscada();
     try {
       const r = await fetch("data/precos.json", { cache: "no-cache" });
       if (!r.ok) throw new Error("HTTP " + r.status);
