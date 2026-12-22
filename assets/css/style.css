@@ -104,11 +104,6 @@ u { text-decoration: none; background: linear-gradient(var(--vermelho), var(--ve
 
 .escada { position: relative; margin: 0; }
 .escada svg { width: 100%; aspect-ratio: 1 / .82; overflow: visible; }
-.escada figcaption { margin-top: 6px; font-size: 14px; color: var(--ink-3); text-align: right; }
-.escada__card { position: absolute; left: 0; top: 4%; z-index: 2; padding: 16px 20px; border-radius: 16px; background: rgba(23, 18, 31, .92); border: 1px solid var(--linha-2); box-shadow: 0 24px 50px -20px rgba(0, 0, 0, .7); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); max-width: 300px; }
-.escada__card span { display: block; font-size: 13px; font-weight: 800; color: var(--laranja); }
-.escada__card strong { display: block; font-size: 34px; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin-top: 2px; }
-.escada__card small { display: block; font-size: 13.5px; color: var(--ink-3); line-height: 1.4; margin-top: 4px; }
 
 /* ---------- seções ---------- */
 .secao { padding: 104px 0; }
@@ -300,8 +295,6 @@ legend { padding: 0; margin-bottom: 12px; font-size: 15px; font-weight: 800; col
   .btn--lg { min-height: 52px; font-size: 16px; padding: 12px 22px; }
   .banner { padding: 40px 0 52px; }
   .banner__acoes .btn { flex: 1; }
-  .escada__card { position: static; max-width: none; margin-bottom: 4px; }
-  .escada figcaption { text-align: left; }
   .secao { padding: 72px 0; }
   .sim { border-radius: 20px; }
   .sim__ctl { grid-template-columns: minmax(0, 1fr); padding: 22px 18px; }

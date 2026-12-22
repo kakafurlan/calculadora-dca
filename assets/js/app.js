@@ -256,9 +256,6 @@
 
   function renderBanner() {
     const r = simular({ valor: 100, freq: "mensal", anos: 8, inicial: 0 });
-    $("#ex-titulo").textContent = `Exemplo real: R$ 100 por mês desde ${mesAno(r.inicio)}`;
-    $("#ex-valor").textContent = brl.format(r.finais.btc);
-    $("#ex-sub").textContent = `hoje, investindo ${brl.format(r.investido)} no total (${pct((r.finais.btc / r.investido - 1) * 100)})`;
     escadaGrupos = gruposPorAno(r);
     desenharEscada(escadaGrupos);
   }
