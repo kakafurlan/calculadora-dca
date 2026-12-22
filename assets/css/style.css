@@ -284,6 +284,23 @@ legend { padding: 0; margin-bottom: 12px; font-size: 15px; font-weight: 800; col
 .revela { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .8s cubic-bezier(.2, .7, .2, 1); }
 .revela.visivel { opacity: 1; transform: none; }
 
+/* ---------- ritmo claro/escuro ----------
+   banner escuro > simulador claro (painel de resultado escuro) > monitor escuro > Stackr roxo > dúvidas claras > CTA laranja */
+.claro { --bg: #ece6f3; --bg-2: #ffffff; --sup: #ffffff; --sup-2: #f1ecf7; --linha: #e0d8ea; --linha-2: #c9bfd8; --ink: #15101d; --ink-2: #453c53; --ink-3: #655b75; --acento: #a84f00;
+  background: #f3eff8; color: var(--ink); }
+.claro .kicker, .claro .campo-valor em, .claro .extra summary::before, .claro .faq summary::after { color: var(--acento); }
+.claro .seg button[aria-checked="true"] { color: #fff; }
+.claro .desde select { color-scheme: light; }
+.claro .chips button[aria-pressed="true"] { box-shadow: 0 8px 18px -8px rgba(255, 138, 0, .8); }
+#simulador { background: radial-gradient(60% 55% at 85% 0%, rgba(255, 138, 0, .16), transparent 70%), radial-gradient(50% 60% at 0% 100%, rgba(106, 44, 245, .13), transparent 70%), #f3eff8; }
+#simulador .sim { padding: 10px; border: 0; border-radius: 32px; box-shadow: 0 50px 100px -40px rgba(42, 20, 90, .45), 0 0 0 1px rgba(42, 20, 90, .07); }
+#simulador .sim__ctl { border: 0; }
+.sim__res { --bg: #0c0a10; --bg-2: #1c1627; --sup: #17121f; --sup-2: #1f1929; --linha: #30283e; --linha-2: #4a3f5b; --ink: #fff; --ink-2: #d9d3e3; --ink-3: #aaa2b8;
+  color: var(--ink); border-radius: 24px; background: radial-gradient(70% 60% at 100% 0%, rgba(106, 44, 245, .30), transparent 70%), #110d18; }
+.claro .sim__res .seg button[aria-checked="true"] { color: #0c0a10; }
+#monitor { --bg-2: #0c0a10; --sup: #1d1729; --sup-2: #30273f; --linha: #352b45; --linha-2: #51456a; --ink-3: #aea6bc; background: radial-gradient(50% 40% at 100% 0%, rgba(106, 44, 245, .22), transparent 70%), #0c0a10; border: 0; }
+.stackr { background: radial-gradient(55% 85% at 78% 50%, rgba(124, 66, 255, .55), transparent 75%), #1b0f3b; border: 0; }
+
 /* ---------- responsivo ---------- */
 @media (max-width: 1100px) {
   .nav__links { display: none; }
@@ -313,6 +330,7 @@ legend { padding: 0; margin-bottom: 12px; font-size: 15px; font-weight: 800; col
   .sim { border-radius: 20px; }
   .sim__ctl { grid-template-columns: minmax(0, 1fr); padding: 22px 18px; }
   .sim__res { padding: 22px 16px 18px; }
+  #simulador .sim { padding: 6px; border-radius: 26px; }
   .res__topo { flex-direction: column; }
   #g-sim { min-height: 280px; }
   .grafico { height: 300px; }
