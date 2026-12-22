@@ -86,7 +86,7 @@ u { text-decoration: none; background: linear-gradient(var(--vermelho), var(--ve
 .kicker { margin: 0 0 14px; font-size: 15px; font-weight: 800; color: var(--laranja); }
 
 /* ---------- 1. banner ---------- */
-.banner { position: relative; padding: 72px 0 84px; overflow: hidden; border-bottom: 1px solid var(--linha); }
+.banner { position: relative; padding: 36px 0 44px; overflow: hidden; border-bottom: 1px solid var(--linha); }
 .banner__fundo { position: absolute; inset: 0; pointer-events: none;
   background:
     radial-gradient(46% 62% at 80% 40%, rgba(255, 138, 0, .17), transparent 70%),
@@ -94,7 +94,7 @@ u { text-decoration: none; background: linear-gradient(var(--vermelho), var(--ve
 .banner__fundo::after { content: ""; position: absolute; inset: 0; opacity: .55;
   background-image: linear-gradient(30deg, rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(150deg, rgba(255,255,255,.035) 1px, transparent 1px);
   background-size: 52px 30px; mask-image: linear-gradient(90deg, transparent 35%, #000 80%); -webkit-mask-image: linear-gradient(90deg, transparent 35%, #000 80%); }
-.banner__grid { position: relative; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 40px; align-items: center; }
+.banner__grid { position: relative; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; align-items: center; }
 .banner h1 span { display: block; white-space: nowrap; }
 .banner h1 { margin: 0; font-size: clamp(26px, 4.5vw, 64px); line-height: 1.04; letter-spacing: -0.035em; font-weight: 800; text-wrap: balance; }
 .banner__sub { margin: 22px 0 0; font-size: clamp(17px, 1.5vw, 20px); color: var(--ink-2); max-width: 560px; }
@@ -104,7 +104,7 @@ u { text-decoration: none; background: linear-gradient(var(--vermelho), var(--ve
 .selos li::before { content: ""; width: 7px; height: 7px; border-radius: 2px; background: var(--laranja); transform: rotate(45deg); }
 
 .escada { position: relative; margin: 0; }
-.escada svg { width: 100%; aspect-ratio: 1 / 1; overflow: visible; }
+.escada svg { width: 100%; aspect-ratio: 1 / 1.2; overflow: visible; }
 
 /* ---------- seções ---------- */
 .secao { padding: 104px 0; }
