@@ -416,24 +416,75 @@
   }
 
   // ---------- 3. Monitor ----------
-  function renderKPIs() {
-    const ret = (R.finais.btc / R.investido - 1) * 100;
-    const medio = R.investido / R.btc;
-    const lucro = (R.diasLucro / R.dias) * 100;
+  // rótulo preso a uma posição (%), sem sair da régua
+  const preso = (x) => `left:${x.toFixed(2)}%;transform:translateX(${x < 18 ? -x * 1.5 : x > 82 ? -100 + (100 - x) * 1.5 : -50}%)`;
+
+  function renderLeitura() {
+    const hoje = R.finais.btc;
+    const ret = (hoje / R.investido - 1) * 100;
     const t = R.taxas.btc;
+    const cor = (v) => (v >= 0 ? "pos-v" : "neg-v");
+    $("#mon-t").innerHTML = `<span>${brl.format(R.investido)}</span> viraram <strong>${brl.format(hoje)}</strong>`;
+    $("#mon-sub").innerHTML = `<b class="${cor(ret)}">${pct(ret)} no total</b>${t == null ? "" : `<b class="${cor(t)}">${pct(t)} ao ano</b>`}<span>${reais(estado.valor)} ${FREQ_TXT[estado.freq]} desde ${mesAno(R.inicio)}${estado.inicial ? `, mais ${brl.format(estado.inicial)} no primeiro dia` : ""}</span>`;
+
+    // 1. investido, hoje e pico na mesma escala
+    const topo = Math.max(R.maior.v, hoje, R.investido);
+    $("#f1-t").innerHTML = `<h3>No pico, você teve ${brl.format(R.maior.v)}</h3><p>Foi em ${dataBR(isoIdx(R.maior.i))}. As três barras usam a mesma escala.</p>`;
+    const barra = (rot, v, cls) => `<div class="barra-l ${cls}"><span>${rot}</span><i><b style="width:${Math.max(0.6, (v / topo) * 100).toFixed(2)}%"></b></i><strong>${brl.format(v)}</strong></div>`;
+    $("#f1").innerHTML = barra("Investido", R.investido, "inv") + barra("Hoje", hoje, "hoje") + barra("No pico", R.maior.v, "pico");
+
+    // 2. cada compra na régua de preço
+    const ap = R.aportes;
+    const ph = R.precoHoje;
+    const medio = R.investido / R.btc;
+    const min = ap.reduce((m, a) => (a.p < m.p ? a : m), ap[0]);
+    const max = ap.reduce((m, a) => (a.p > m.p ? a : m), ap[0]);
+    const lo = Math.min(min.p, ph) * 0.97;
+    const hi = Math.max(max.p, ph) * 1.03;
+    const log = hi / lo > 12;
+    const f = log ? Math.log : (v) => v;
+    const pos = (v) => ((f(v) - f(lo)) / (f(hi) - f(lo))) * 100;
+    const ganhando = ap.filter((a) => a.p <= ph).length;
+    const salto = Math.max(1, Math.ceil(ap.length / 420));
+    const pts = ap
+      .filter((_, k) => k % salto === 0)
+      .map((a, k) => `<i class="${a.p <= ph ? "ok" : ""}" style="left:${pos(a.p).toFixed(2)}%;top:${(12 + ((k * 61.8) % 76)).toFixed(0)}%" title="${dataBR(isoIdx(a.i))}: bitcoin a ${brl.format(a.p)}, ${num(Math.round(a.sats))} sats"></i>`)
+      .join("");
+    $("#f2-t").innerHTML = `<h3>${num(ganhando)} de ${num(ap.length)} compras estão no lucro</h3><p>Cada ponto é uma compra${salto > 1 ? " (amostra)" : ""}, posicionada pelo preço do bitcoin no dia. As verdes custaram menos que o preço de hoje.${log ? " A régua usa escala logarítmica." : ""}</p>`;
+    $("#f2").innerHTML = `<div class="regua__cima"><span class="lab medio" style="${preso(pos(medio))}">Seu preço médio <b>${brl.format(medio)}</b></span></div>
+      <div class="regua__pista ${ap.length > 160 ? "densa" : ""}">${pts}<u class="m-medio" style="left:${pos(medio).toFixed(2)}%"></u><u class="m-hoje" style="left:${pos(ph).toFixed(2)}%"></u></div>
+      <div class="regua__baixo"><span class="lab" style="${preso(pos(ph))}">Bitcoin hoje <b>${brl.format(ph)}</b></span></div>
+      <div class="pontas"><span>Compra mais barata<b>${brl.format(min.p)}</b>${dataBR(isoIdx(min.i))}</span><span>Compra mais cara<b>${brl.format(max.p)}</b>${dataBR(isoIdx(max.i))}</span></div>`;
+
+    // 3. a jornada em cores: lucro ou prejuízo em cada período
+    const n = Math.min(innerWidth < 640 ? 48 : 120, R.pontos.length);
+    const seg = Array.from({ length: n }, (_, k) => {
+      const pt = R.pontos[Math.min(R.pontos.length - 1, Math.floor(((k + 0.5) / n) * R.pontos.length))];
+      return { t: pt.t, r: (pt.btc / pt.investido - 1) * 100 };
+    });
+    const lucro = (R.diasLucro / R.dias) * 100;
+    const forca = Math.max(...seg.map((x) => Math.log1p(Math.abs(x.r) / 10)), 0.1);
     const pior = R.pior;
-    $("#mon-sub").textContent = `${reais(estado.valor)} ${FREQ_TXT[estado.freq]} desde ${mesAno(R.inicio)}${estado.inicial ? `, mais ${brl.format(estado.inicial)} no primeiro dia` : ""}. Cotações até ${dataBR(D.fim)}.`;
-    const kpi = (rot, val, extra = "", cls = "") => `<div class="kpi ${cls}"><span>${rot}</span><strong>${val}</strong>${extra}</div>`;
-    $("#kpis").innerHTML = [
-      kpi("Total investido", brl.format(R.investido), `<small>${num(R.compras.length)} aportes</small>`),
-      kpi("Valor hoje em bitcoin", brl.format(R.finais.btc), `<small>${qtd(R.btc * 1e8)}</small>`),
-      kpi(ret >= 0 ? "Lucro" : "Prejuízo", `<span class="${ret >= 0 ? "pos-v" : "neg-v"}">${(ret >= 0 ? "+" : "−") + brl.format(Math.abs(R.finais.btc - R.investido))}</span>`, `<small>${pct(ret)} sobre o investido</small>`),
-      kpi("Rentabilidade ao ano", t == null ? "—" : pct(t), `<small>${t == null ? "precisa de 1 ano ou mais de aportes" : "taxa anual equivalente dos aportes"}</small>`, "destaque"),
-      kpi("Preço médio pago", brl.format(medio), `<small>bitcoin hoje: ${brl.format(R.precoHoje)}</small>`),
-      kpi("Maior valor atingido", brl.format(R.maior.v), `<small>em ${dataBR(isoIdx(R.maior.i))}</small>`),
-      kpi("Pior momento", pior ? `<span class="${pior.r < 0 ? "neg-v" : "pos-v"}">${pct(pior.r * 100)}</span>` : "—", `<small>${pior ? (pior.r < 0 ? `em ${dataBR(isoIdx(pior.i))}, frente ao investido até ali` : "nunca ficou abaixo do investido") : ""}</small>`),
-      kpi("Tempo no lucro", `${num(lucro, 0)}% dos dias`, `<div class="barra"><b style="width:${lucro.toFixed(1)}%"></b></div>`),
-    ].join("");
+    $("#f3-t").innerHTML = `<h3>${num(lucro, 0)}% dos dias no lucro</h3><p>Verde é lucro, vermelho é prejuízo, e quanto mais forte a cor, maior a diferença. Passe pela faixa para ver cada momento.</p>`;
+    const padrao = pior ? (pior.r < 0 ? `Pior momento: <b class="neg-v">${pct(pior.r * 100)}</b> em ${dataBR(isoIdx(pior.i))}` : "Depois do primeiro mês, nunca ficou abaixo do investido") : "";
+    const anos = [];
+    for (let y = +R.inicio.slice(0, 4) + 1; y <= +D.fim.slice(0, 4); y++) anos.push([y, ((idxDe(y + "-01-01") - R.i0) / Math.max(1, R.iFim - R.i0)) * 100]);
+    const cada = Math.ceil(anos.length / (innerWidth < 640 ? 4 : 13));
+    $("#f3").innerHTML = `<p class="faixa__info" aria-live="off">${padrao}</p>
+      <div class="faixa__cores">${seg.map((x) => `<i style="background:${x.r >= 0 ? "#34d399" : "#ff5a5a"};opacity:${(0.22 + 0.78 * (Math.log1p(Math.abs(x.r) / 10) / forca)).toFixed(2)}"></i>`).join("")}</div>
+      <div class="faixa__anos">${anos.filter(([, x], k) => k % cada === 0 && x < 96).map(([y, x]) => `<span style="left:${x.toFixed(2)}%">${y}</span>`).join("")}</div>`;
+    const cores = $(".faixa__cores");
+    const info = $(".faixa__info");
+    cores.onpointermove = cores.onpointerdown = (e) => {
+      const r = cores.getBoundingClientRect();
+      const k = Math.max(0, Math.min(n - 1, Math.floor(((e.clientX - r.left) / r.width) * n)));
+      [...cores.children].forEach((c, q) => c.classList.toggle("on", q === k));
+      info.innerHTML = `${dataBR(isoOf(seg[k].t))}: <b class="${cor(seg[k].r)}">${pct(seg[k].r)}</b> sobre o investido até ali`;
+    };
+    cores.onpointerleave = () => {
+      [...cores.children].forEach((c) => c.classList.remove("on"));
+      info.innerHTML = padrao;
+    };
   }
 
   function renderComparar() {
@@ -584,8 +635,8 @@
               return b ? `<div style="font-weight:800;margin-bottom:4px">${agrupar ? mesAno(isoOf(b.t)) : dataBR(isoOf(b.t))}</div>${brl.format(b.v)} compraram <b>${num(Math.round(b.sats))} sats</b><br>Bitcoin a ${brl.format(b.p)}${agrupar ? " (média)" : ""}` : "";
             },
           },
-          xAxis: eixoX,
-          yAxis: [eixoY((v) => sats(v)), { ...eixoY(eixoReais), position: "right", splitLine: { show: false } }],
+          xAxis: { ...eixoX, splitNumber: innerWidth < 640 ? 3 : 6 },
+          yAxis: [eixoY((v) => (v >= 1e3 && v < 1e6 ? num(v / 1e3) + " mil" : sats(v))), { ...eixoY(eixoReais), position: "right", splitLine: { show: false } }],
           series: [
             { name: nomeBarra, type: "bar", color: "#FF8A00", barMaxWidth: 18, barMinWidth: 1, itemStyle: { color: (p) => `rgba(255,138,0,${(0.35 + 0.65 * (barras[p.dataIndex].sats / maxS)).toFixed(2)})`, borderRadius: [3, 3, 0, 0] }, data: barras.map((b) => [b.t, b.sats]) },
             {
@@ -673,7 +724,7 @@
     if (estado.valor <= 0 && estado.inicial <= 0) return;
     R = simular(estado);
     renderSimulador();
-    renderKPIs();
+    renderLeitura();
     ABAS[estado.aba]();
     compartilhar();
     try {

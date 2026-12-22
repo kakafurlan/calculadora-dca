@@ -173,15 +173,19 @@
     <!-- 3. MONITOR -->
     <section class="secao secao--alt" id="monitor">
       <div class="wrap">
-        <div class="cab revela">
+        <header class="manchete revela">
           <p class="kicker">Monitor de resultados</p>
-          <h2>Os números da sua simulação</h2>
+          <h2 id="mon-t">&nbsp;</h2>
           <p id="mon-sub">&nbsp;</p>
+        </header>
+
+        <div class="leitura" id="leitura">
+          <section class="fig revela"><div class="fig__txt" id="f1-t"></div><div class="barras" id="f1"></div></section>
+          <section class="fig revela"><div class="fig__txt" id="f2-t"></div><div class="regua" id="f2"></div></section>
+          <section class="fig revela"><div class="fig__txt" id="f3-t"></div><div class="faixa" id="f3"></div></section>
         </div>
 
-        <div class="kpis revela" id="kpis"></div>
-
-        <div class="painel abas revela">
+        <div class="abas revela">
           <div class="abas__lista" role="tablist" aria-label="Análises">
             <button type="button" role="tab" id="t-comparar" aria-controls="p-comparar" aria-selected="true">Comparar ativos</button>
             <button type="button" role="tab" id="t-tempo" aria-controls="p-tempo" aria-selected="false" tabindex="-1">Linha do tempo</button>
