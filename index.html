@@ -84,15 +84,14 @@
     </section>
 
     <!-- 2. SIMULADOR -->
-    <section class="secao claro" id="simulador">
-      <div class="wrap">
-        <div class="cab revela">
-          <p class="kicker">Simulador</p>
-          <h2>Monte o seu DCA</h2>
-          <p>Escolha quanto guardar, a frequência e há quanto tempo. O resultado e o gráfico mudam na hora.</p>
+    <section class="claro" id="simulador" aria-labelledby="sim-t">
+      <div class="app">
+        <div class="app__barra">
+          <span class="app__pontos" aria-hidden="true"><i></i><i></i><i></i></span>
+          <h2 id="sim-t">Monte o seu DCA</h2>
+          <p>Escolha valor, frequência e prazo. O resultado muda na hora.</p>
         </div>
-
-        <div class="sim revela">
+        <div class="sim">
           <form class="sim__ctl" id="form" autocomplete="off" onsubmit="return false" aria-label="Parâmetros da simulação">
             <fieldset>
               <legend>Quanto em cada aporte?</legend>
@@ -163,6 +162,10 @@
               <div class="cenarios__lista" id="cenarios"></div>
             </div>
           </div>
+        </div>
+        <div class="app__status">
+          <span id="sim-status">&nbsp;</span>
+          <a href="#monitor">Ver análise completa <span aria-hidden="true">↓</span></a>
         </div>
       </div>
     </section>

@@ -292,9 +292,44 @@ legend { padding: 0; margin-bottom: 12px; font-size: 15px; font-weight: 800; col
 .claro .seg button[aria-checked="true"] { color: #fff; }
 .claro .desde select { color-scheme: light; }
 .claro .chips button[aria-pressed="true"] { box-shadow: 0 8px 18px -8px rgba(255, 138, 0, .8); }
-#simulador { background: radial-gradient(60% 55% at 85% 0%, rgba(255, 138, 0, .16), transparent 70%), radial-gradient(50% 60% at 0% 100%, rgba(106, 44, 245, .13), transparent 70%), #f3eff8; }
-#simulador .sim { padding: 10px; border: 0; border-radius: 32px; box-shadow: 0 50px 100px -40px rgba(42, 20, 90, .45), 0 0 0 1px rgba(42, 20, 90, .07); }
-#simulador .sim__ctl { border: 0; }
+/* simulador em tela cheia, como um programa aberto no computador */
+#simulador { background: #fff; scroll-margin-top: -14px; }
+.app { display: flex; flex-direction: column; min-height: calc(100vh - 70px); min-height: calc(100svh - 70px); }
+.app__barra { display: flex; align-items: center; gap: 18px; padding: 14px 32px; background: #ece6f3; border-bottom: 1px solid var(--linha); }
+.app__pontos { display: flex; gap: 8px; }
+.app__pontos i { width: 13px; height: 13px; border-radius: 50%; background: #e0262b; }
+.app__pontos i:nth-child(2) { background: #ff8a00; }
+.app__pontos i:nth-child(3) { background: #6a2cf5; }
+.app__barra h2 { margin: 0; font-size: 24px; line-height: 1.2; font-weight: 800; letter-spacing: -0.02em; }
+.app__barra p { margin: 0 0 0 auto; font-size: 15px; font-weight: 600; color: var(--ink-3); }
+#simulador .sim { flex: 1; grid-template-columns: clamp(380px, 29vw, 480px) minmax(0, 1fr); padding: 12px; border: 0; border-radius: 0; box-shadow: none; }
+#simulador .sim__ctl { border: 0; padding: 20px 28px 20px 20px; align-content: space-evenly; gap: 20px; }
+#simulador .sim__res { padding: 32px 40px 28px; }
+#simulador .res__total { font-size: clamp(48px, 6.4vw, 108px); }
+.app__status { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 32px; background: #ece6f3; border-top: 1px solid var(--linha); font-size: 14px; font-weight: 600; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.app__status i { display: inline-block; width: 8px; height: 8px; margin-right: 9px; border-radius: 50%; background: #12915f; }
+.app__status b { color: var(--ink); }
+.app__status a { color: var(--ink); font-weight: 800; text-decoration: none; padding: 6px 0; white-space: nowrap; }
+.app__status a:hover { text-decoration: underline; text-underline-offset: 4px; }
+#g-sim { overflow: hidden; }
+@media (max-height: 800px) and (min-width: 1101px) {
+  .app__barra { padding-block: 9px; }
+  #simulador .sim__ctl { padding-block: 2px; gap: 8px; }
+  #simulador .sim { padding: 8px 12px; }
+  #simulador legend { margin-bottom: 7px; }
+  #simulador .chips button { min-height: 34px; padding-block: 3px; }
+  #simulador .campo-valor { min-height: 38px; margin-top: 7px; }
+  #simulador .seg--4 button { padding-block: 8px; }
+  #simulador .desde { margin-top: 8px; }
+  #simulador .sim__res { padding: 20px 32px 16px; }
+  #simulador .res__total { font-size: clamp(44px, 5vw, 72px); }
+  #simulador .chips { gap: 6px; }
+  #simulador .cenarios { margin-top: 6px; padding-top: 10px; }
+  #simulador .cenarios p { margin-bottom: 6px; }
+  #simulador .cenarios__lista button { padding-block: 6px; }
+  .app__status { padding-block: 4px; }
+  #g-sim { min-height: 170px; }
+}
 .sim__res { --bg: #0c0a10; --bg-2: #1c1627; --sup: #17121f; --sup-2: #1f1929; --linha: #30283e; --linha-2: #4a3f5b; --ink: #fff; --ink-2: #d9d3e3; --ink-3: #aaa2b8;
   color: var(--ink); border-radius: 24px; background: radial-gradient(70% 60% at 100% 0%, rgba(106, 44, 245, .30), transparent 70%), #110d18; }
 .claro .sim__res .seg button[aria-checked="true"] { color: #0c0a10; }
@@ -310,6 +345,7 @@ legend { padding: 0; margin-bottom: 12px; font-size: 15px; font-weight: 800; col
   .escada { max-width: 640px; width: 100%; margin-inline: auto; }
   .sim { grid-template-columns: minmax(0, 1fr); }
   .sim__ctl { border-right: 0; border-bottom: 1px solid var(--linha); grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 28px; }
+  #simulador .sim { grid-template-columns: minmax(0, 1fr); }
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .comparar, .aportes, .entenda { grid-template-columns: minmax(0, 1fr); }
   .freqs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -330,7 +366,13 @@ legend { padding: 0; margin-bottom: 12px; font-size: 15px; font-weight: 800; col
   .sim { border-radius: 20px; }
   .sim__ctl { grid-template-columns: minmax(0, 1fr); padding: 22px 18px; }
   .sim__res { padding: 22px 16px 18px; }
-  #simulador .sim { padding: 6px; border-radius: 26px; }
+  .app { min-height: 0; }
+  .app__barra { flex-wrap: wrap; gap: 6px 14px; padding: 16px; }
+  .app__barra p { margin: 0; width: 100%; }
+  #simulador .sim { padding: 8px; }
+  #simulador .sim__ctl { padding: 20px 10px 24px; gap: 26px; }
+  #simulador .sim__res { padding: 24px 14px 18px; }
+  .app__status { flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 16px; }
   .res__topo { flex-direction: column; }
   #g-sim { min-height: 280px; }
   .grafico { height: 300px; }

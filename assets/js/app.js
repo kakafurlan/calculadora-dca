@@ -370,6 +370,8 @@
     $("#r-ret").classList.toggle("neg", ret < 0);
     $("#r-txt").innerHTML = `sobre <b>${brl.format(R.investido)}</b> investidos em <b>${num(R.compras.length)}</b> aportes · <b>${qtd(R.btc * 1e8)}</b>`;
 
+    $("#sim-status").innerHTML = `<i></i>Cotações reais até ${dataBR(D.fim)} <span>· 1 bitcoin = <b>${brl.format(R.precoHoje)}</b></span>`;
+
     // controles refletem o estado
     $$("#valores button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.v === estado.valor)));
     const vEl = $("#valor");
@@ -380,6 +382,12 @@
     $("#ano").value = R.inicio.slice(0, 4);
     $("#desde").classList.toggle("ativo", !!estado.inicio);
     $$("#unidade button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.v === estado.unidade)));
+
+    // outros valores, mesmo cenário
+    $("#cenarios").innerHTML = VALORES.map((v) => {
+      const r = simular({ ...estado, valor: v }, false);
+      return `<button type="button" data-v="${v}" aria-pressed="${v === estado.valor}"><small>${reais(v)}${FREQ_CURTO[estado.freq]}</small><strong>${brl.format(r.finais.btc)}</strong></button>`;
+    }).join("");
 
     // gráfico do cenário
     const g = grafico("g-sim");
@@ -405,11 +413,6 @@
       );
     }
 
-    // outros valores, mesmo cenário
-    $("#cenarios").innerHTML = VALORES.map((v) => {
-      const r = simular({ ...estado, valor: v }, false);
-      return `<button type="button" data-v="${v}" aria-pressed="${v === estado.valor}"><small>${reais(v)}${FREQ_CURTO[estado.freq]}</small><strong>${brl.format(r.finais.btc)}</strong></button>`;
-    }).join("");
   }
 
   // ---------- 3. Monitor ----------
@@ -826,6 +829,7 @@
     lerURL();
     ligar();
     observar();
+    new ResizeObserver(() => graficos["g-sim"] && graficos["g-sim"].resize()).observe($("#g-sim"));
     try {
       const r = await fetch("data/precos.json", { cache: "no-cache" });
       if (!r.ok) throw new Error("HTTP " + r.status);
