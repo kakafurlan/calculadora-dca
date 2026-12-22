@@ -232,6 +232,17 @@ legend { padding: 0; margin-bottom: 12px; font-size: 15px; font-weight: 800; col
 .compartilhar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 26px; font-size: 15px; font-weight: 700; color: var(--ink-3); }
 .compartilhar > span { margin-right: 6px; }
 
+/* ---------- Stackr ---------- */
+.stackr { position: relative; padding: 112px 0; overflow: hidden; border-bottom: 1px solid var(--linha); background: radial-gradient(50% 80% at 78% 50%, rgba(106, 44, 245, .34), transparent 72%), var(--bg); }
+.stackr__in { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 56px; align-items: center; }
+.stackr h2 { margin: 0; font-size: clamp(32px, 4vw, 52px); line-height: 1.06; font-weight: 800; letter-spacing: -0.03em; text-wrap: balance; }
+.stackr__txt p { margin: 20px 0 0; font-size: 18px; color: var(--ink-2); }
+.stackr__txt .stackr__excl { color: var(--ink); font-weight: 800; }
+.stackr__txt .btn { margin-top: 30px; }
+.stackr__tela { margin: 0; }
+.stackr__tela img { width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--linha-2); box-shadow: 0 50px 100px -30px rgba(0, 0, 0, .9); }
+.stackr__tela figcaption { margin-top: 12px; font-size: 13px; color: var(--ink-3); }
+
 /* ---------- CTA ---------- */
 .cta { background: var(--laranja); color: #120a00; padding: 84px 0; position: relative; overflow: hidden; }
 .cta::after { content: ""; position: absolute; right: -40px; bottom: -60px; width: 420px; height: 380px; opacity: .14; background: url(../img/simbolo-preto.svg) no-repeat center / contain; }
@@ -252,7 +263,7 @@ legend { padding: 0; margin-bottom: 12px; font-size: 15px; font-weight: 800; col
 .faq details[open] summary::after { content: "−"; }
 .faq details p { margin: 0 0 22px; color: var(--ink-2); font-size: 16px; }
 
-.fontes-sec { padding-bottom: 40px; }
+.fontes-sec { padding: 56px 0 40px; }
 .fontes-sec h2 { font-size: 18px; margin: 0 0 14px; }
 .fontes { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .fontes li { font-size: 14px; color: var(--ink-3); padding: 14px 16px; border-radius: 14px; border: 1px solid var(--linha); }
@@ -283,6 +294,7 @@ legend { padding: 0; margin-bottom: 12px; font-size: 15px; font-weight: 800; col
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .comparar, .aportes, .entenda { grid-template-columns: minmax(0, 1fr); }
   .freqs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stackr__in { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .cta__in { flex-direction: column; align-items: flex-start; }
   .fontes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -308,6 +320,7 @@ legend { padding: 0; margin-bottom: 12px; font-size: 15px; font-weight: 800; col
   .abas { padding: 6px 4px 18px; }
   .aba { padding: 14px 10px 0; }
   .freqs { grid-template-columns: minmax(0, 1fr); }
+  .stackr { padding: 72px 0; }
   .cta { padding: 60px 0; }
   .fontes { grid-template-columns: minmax(0, 1fr); }
   .rodape__in { grid-template-columns: minmax(0, 1fr); }
