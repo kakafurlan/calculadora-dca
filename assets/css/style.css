@@ -103,7 +103,7 @@ u { text-decoration: none; background: linear-gradient(var(--vermelho), var(--ve
 .selos li::before { content: ""; width: 7px; height: 7px; border-radius: 2px; background: var(--laranja); transform: rotate(45deg); }
 
 .escada { position: relative; margin: 0; }
-.escada svg { width: 100%; aspect-ratio: 1 / .82; overflow: visible; }
+.escada svg { width: 100%; aspect-ratio: 1 / 1; overflow: visible; }
 
 /* ---------- seções ---------- */
 .secao { padding: 104px 0; }

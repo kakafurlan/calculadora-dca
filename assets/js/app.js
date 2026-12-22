@@ -237,27 +237,11 @@
   // ---------- 1. Banner: escada isométrica de um exemplo real ----------
   const C30 = Math.cos(Math.PI / 6);
   let escadaAnim = 0;
-  let escadaGrupos = [];
 
-  function gruposPorAno(r) {
-    const out = [];
-    let acc = 0;
-    for (const a of r.aportes) {
-      const ano = isoIdx(a.i).slice(0, 4);
-      acc += a.sats;
-      let ult = out[out.length - 1];
-      if (!ult || ult.k !== ano) out.push((ult = { k: ano, rot: ano, novos: 0, reais: 0, total: 0, valor: 0 }));
-      ult.novos += a.sats;
-      ult.reais += a.v;
-      ult.total = acc;
-    }
-    return out;
-  }
-
+  // Cada degrau é um ano de aportes mensais iguais: a altura é o total aportado até ali.
   function renderBanner() {
-    const r = simular({ valor: 100, freq: "mensal", anos: 8, inicial: 0 });
-    escadaGrupos = gruposPorAno(r);
-    desenharEscada(escadaGrupos);
+    const fim = +D.fim.slice(0, 4);
+    desenharEscada(Array.from({ length: 8 }, (_, i) => ({ rot: String(fim - 7 + i), total: i + 1 })));
   }
 
   function desenharEscada(gs) {
@@ -265,7 +249,7 @@
     const n = gs.length;
     if (!n) return;
     const max = gs[n - 1].total;
-    const alvo = gs.map((g) => Math.max(0.06, (g.total / max) * 3.3));
+    const alvo = gs.map((g) => Math.max(0.06, (g.total / max) * 5.6));
     const d = Math.min(1, 9 / Math.max(n, 6));
     const prof = 1.25;
     const U = [C30 * d, -0.5 * d];
@@ -308,14 +292,6 @@
         const [bx, by] = base(i);
         rotulos += `<text x="${(bx + V[0] + U[0] / 2).toFixed(3)}" y="${(by + V[1] + U[1] / 2 + 0.34).toFixed(3)}" font-size="${fs}" text-anchor="middle" fill="#a39bb1" font-weight="700">${gs[i].rot}</text>`;
       }
-      const [lx, ly] = base(n - 1);
-      const tx = lx + (U[0] + V[0]) / 2;
-      const ty = ly + (U[1] + V[1]) / 2 - hs[n - 1];
-      const etiqueta = `<g>
-          <line x1="${tx.toFixed(3)}" y1="${(ty - 0.08).toFixed(3)}" x2="${tx.toFixed(3)}" y2="${(ty - 0.5).toFixed(3)}" stroke="#fff" stroke-width="0.016"/>
-          <rect x="${(tx - 1.1).toFixed(3)}" y="${(ty - 0.96).toFixed(3)}" width="2.2" height="0.46" rx="0.23" fill="#fff"/>
-          <text x="${tx.toFixed(3)}" y="${(ty - 0.66).toFixed(3)}" font-size="0.22" text-anchor="middle" font-weight="800" fill="#0c0a10">${qtd(gs[n - 1].total)}</text>
-        </g>`;
       const b0 = base(0), bn = base(n - 1);
       const sombra = `<polygon points="${p([b0[0] + V[0] * 0.2, b0[1] + V[1] * 1.25])} ${p([bn[0] + U[0] + V[0] * 0.2, bn[1] + U[1] + V[1] * 1.25])} ${p([bn[0] + U[0] + V[0] * 1.5, bn[1] + U[1] + V[1] * 1.5])} ${p([b0[0] + V[0] * 1.5, b0[1] + V[1] * 1.5])}" fill="#000" opacity=".55" filter="url(#fBlur)"/>`;
       svg.innerHTML = `<defs>
@@ -325,8 +301,7 @@
           <filter id="fBlur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="0.12"/></filter>
         </defs>
         <g>${sombra}</g>
-        <g>${degraus}${rotulos}</g>
-        ${etiqueta}`;
+        <g>${degraus}${rotulos}</g>`;
     };
     if (reduzMotion) return desenhar(alvo);
     const passo = (t) => {
