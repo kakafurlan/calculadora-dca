@@ -336,7 +336,7 @@ legend { padding: 0; margin-bottom: 12px; font-size: 15px; font-weight: 800; col
 #monitor { --bg-2: #0c0a10; --sup: #1d1729; --sup-2: #30273f; --linha: #352b45; --linha-2: #51456a; --ink-3: #aea6bc; background: radial-gradient(50% 40% at 100% 0%, rgba(106, 44, 245, .22), transparent 70%), #0c0a10; border: 0; }
 .stackr { background: radial-gradient(55% 85% at 78% 50%, rgba(124, 66, 255, .55), transparent 75%), #1b0f3b; border: 0; }
 
-/* ---------- monitor: três desenhos, sem caixas ---------- */
+/* ---------- monitor: manchete, faixa da jornada e abas, sem caixas ---------- */
 .manchete { margin-bottom: 72px; }
 .manchete h2 { margin: 0; font-size: clamp(36px, 6.3vw, 92px); line-height: 1.02; letter-spacing: -0.045em; font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .manchete h2 span { color: var(--ink); }
@@ -345,36 +345,6 @@ legend { padding: 0; margin-bottom: 12px; font-size: 15px; font-weight: 800; col
 .fig { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 28px 72px; align-items: center; padding: 52px 0; border-top: 1px solid var(--linha); }
 .fig h3 { margin: 0; font-size: 26px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 800; text-wrap: balance; }
 .fig__txt p { margin: 10px 0 0; font-size: 15.5px; color: var(--ink-3); }
-
-.barras { display: grid; gap: 14px; }
-.barra-l { display: grid; grid-template-columns: 84px minmax(0, 1fr) 156px; gap: 16px; align-items: center; font-variant-numeric: tabular-nums; }
-.barra-l span { font-size: 15px; font-weight: 700; color: var(--ink-3); }
-.barra-l i { height: 40px; }
-.barra-l b { display: block; height: 100%; border-radius: 4px; transition: width .8s cubic-bezier(.2, .7, .2, 1); }
-.barra-l strong { font-size: 20px; text-align: right; white-space: nowrap; }
-.barra-l.inv b { background: #fff; }
-.barra-l.hoje b { background: var(--laranja); }
-.barra-l.hoje strong { color: var(--laranja); }
-.barra-l.pico b { background: repeating-linear-gradient(115deg, #6a2cf5 0 7px, #3b1a8c 7px 14px); }
-
-.regua { font-variant-numeric: tabular-nums; }
-.regua__cima, .regua__baixo { position: relative; height: 34px; }
-.lab { position: absolute; font-size: 15px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
-.lab b { color: var(--ink); }
-.lab.medio, .lab.medio b { color: var(--laranja); }
-.regua__cima .lab { bottom: 8px; }
-.regua__baixo .lab { top: 8px; }
-.regua__pista { position: relative; height: 104px; border-bottom: 1px solid var(--linha-2); }
-.regua__pista i { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #ff6b6b; opacity: .8; transition: transform .15s; }
-.regua__pista i.ok { background: #34d399; }
-.regua__pista i:hover { transform: scale(1.7); opacity: 1; z-index: 3; }
-.regua__pista.densa i { width: 8px; height: 8px; margin: -4px 0 0 -4px; opacity: .55; }
-.regua__pista u { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; padding: 0; background: #fff; pointer-events: none; }
-.regua__pista .m-hoje { bottom: -8px; }
-.regua__pista .m-medio { top: -8px; background: var(--laranja); }
-.pontas { display: flex; justify-content: space-between; margin-top: 16px; font-size: 13.5px; color: var(--ink-3); }
-.pontas span:last-child { text-align: right; }
-.pontas b { display: block; font-size: 17px; color: var(--ink); }
 
 .faixa__info { margin: 0 0 12px; font-size: 17px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .faixa__cores { display: flex; height: 88px; border-radius: 6px; overflow: hidden; cursor: crosshair; touch-action: pan-y; background: #0c0a10; }
@@ -430,11 +400,6 @@ legend { padding: 0; margin-bottom: 12px; font-size: 15px; font-weight: 800; col
   .manchete h2 strong { display: block; }
   .manchete #mon-sub { font-size: 16px; }
   .manchete #mon-sub span { width: 100%; }
-  .barra-l { grid-template-columns: 1fr auto; gap: 4px; }
-  .barra-l i { grid-row: 2; grid-column: 1 / 3; height: 26px; }
-  .barra-l strong { font-size: 17px; }
-  .lab { font-size: 13.5px; }
-  .regua__pista i { width: 11px; height: 11px; }
   #monitor .abas__lista { gap: 24px; }
   #monitor .abas__lista button { font-size: 17px; }
   #monitor .freq { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; }
